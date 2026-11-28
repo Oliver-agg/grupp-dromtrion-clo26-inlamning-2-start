@@ -27,7 +27,17 @@ public class MongoContext
 
     public MongoContext(string connectionString)
     {
-        MongoClientSettings settings = MongoClientSettings.FromConnectionString(connectionString);
+        MongoClientSettings settings;
+        try
+        {
+            settings = MongoClientSettings.FromConnectionString(connectionString);
+        }
+        catch (MongoConfigurationException ex)
+        {
+            throw new InvalidOperationException(
+                "Connectionstringen i DB_CONNECTION är felskriven. Kontrollera att den börjar med " +
+                "mongodb+srv:// och att lösenordet finns med.", ex);
+        }
 
         // Ge upp efter 5 sekunder i stället för standardens 30, så att programmet inte verkar hänga sig.
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(5);
