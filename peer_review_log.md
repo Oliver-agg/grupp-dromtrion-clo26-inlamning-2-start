@@ -30,6 +30,7 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 | P2 | 2026-11-27 | quirk | Filippa | Kockarna i Atlas hade fält som inte längre finns i `Chef` (efternamn, religion med mera). De kunde ge fel vid läsning, och personuppgifter låg kvar i databasen. | Collectionen `chefs` stämmer med nya `Chef` (bara Id och FirstName) | löst | Tömde collectionen `chefs` i Atlas. Kocken Kim lades in på nytt vid start, bara med förnamn. |
 | P3 | 2026-11-27 | krångel | Filippa | Med giltig sträng gav inloggningen "Unable to authenticate using sasl protocol mechanism SCRAM-SHA-1". Atlas godkände inte inloggningen. Orsaken är inte fastställd. | Inloggningen fungerar | löst | Skapade en ny databasanvändare i Atlas med ett enkelt lösenord (bara bokstäver och siffror) och satte om `DB_CONNECTION`. |
 | P4 | 2026-11-27 | krångel | Filippa | Programmet startade inte: "The connection string is not valid". Lösenordet saknades i strängen i user-secrets. | Programmet ansluter till databasen | löst | Satte om `DB_CONNECTION` med en komplett sträng (enkla citattecken i PowerShell). |
+| P5 | 2026-11-28 | bugg | Filippa | En felskriven connectionstring (P4) fick programmet att krascha i `MongoContext` i stället för att visa ett meddelande. | Ett meddelande på svenska, ingen krasch | löst | Oliver lade in en `try/catch` för `MongoConfigurationException` i `MongoContext` (commit 54916c5). |
 
 **Typer:**
 - **Glitch:** något som bara händer ibland.
@@ -99,7 +100,34 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Verifierad av:** vem som kontrollerade att det fungerar, och hur. Filippa, genom att starta programmet och se menyn.
 - **Status:** öppen / löst / accepterat (och varför, om accepterat). löst
 
+### P5: Felskriven connectionstring kraschade programmet
+
+- **Typ:** bugg
+- **Hittad av:** Filippa (upptäcktes i P4)
+- **Datum:** 2026-11-28
+- **Steg för att återskapa:** Sätt `DB_CONNECTION` till en felskriven sträng, till exempel `trasig`, och kör `dotnet run --project Recept-Konsol`.
+- **Förväntat:** Ett meddelande på svenska, och programmet avslutas snyggt.
+- **Faktiskt:** Programmet kraschade med ett engelskt felmeddelande.
+- **Fel-meddelande (om något):** `MongoConfigurationException: The connection string is not valid.`
+- **Orsak (om ni vet den):** `MongoContext` fångade bara fel när databasen pingades. En felskriven sträng ger fel redan när den tolkas, före pingen.
+- **Åtgärd:** `try/catch` runt `MongoClientSettings.FromConnectionString` som gör om felet till ett `InvalidOperationException` med svenskt meddelande. `Program.cs` fångar det redan. Commit `54916c5`.
+- **Verifierad av:** Oliver, `dotnet build` utan fel.
+- **Status:** löst
+
 ---
+
+## Tester
+
+Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
+
+| ID | Datum | Vem | Vad testades | Förväntat | Resultat |
+|----|-------|-----|--------------|-----------|----------|
+| T1 | 2026-11-28 | Oliver | Story 2: måltid söndag 15 november 2026, visa vecka 46 | Måltiden visas i vecka 46 | OK |
+| T2 | 2026-11-28 | Oliver | Story 5: ta bort recept, svara "n" | "Inget togs bort", receptet finns kvar | OK |
+| T3 | 2026-11-28 | Oliver | Inköpslista vecka 47: Pannkakor två gånger, Tomatsoppa en gång | Samma ingrediens med samma enhet summeras, t.ex. 5 dl vetemjöl | OK |
+| T4 | 2026-11-28 | Oliver | Visa veckoplan för 2025 vecka 53 | "År 2025 har ingen vecka 53." | OK |
+| T5 | 2026-11-28 | Oliver | Planera recept 99 | Varning direkt, ingen fråga om datum | OK |
+| T6 | 2026-11-28 | Oliver | Starta om och visa vecka 47 | Måltiderna finns kvar (sparas i Atlas) | OK |
 
 ## Sammanfattning
 
