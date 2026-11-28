@@ -314,7 +314,94 @@ Minst tre förbättringar i er egen kod, före och efter:
   ```
 - **Varför blev det bättre?** Anslutningen och numreringen finns på ett ställe (DRY), och varje repository gör bara en sak, att spara och hämta (SRP). Alla repositories får samma felhantering när databasen inte svarar. Numreringen är också säkrare: det gamla sättet, att ta högsta id plus 1, kunde ge samma nummer två gånger om två personer lade till något samtidigt. `GetNextId` räknar upp i ett enda steg i databasen. Commit `0d281c5`.
 
-### 2. [...]
+### 2. En gemensam metod för att välja kategori och kock (DRY)
+- **Problem:** `AskForCategoryId` och `AskForChefId` i `RecipeMenu` gjorde samma sak: skriva ut en numrerad lista och fråga tills användaren valde ett nummer som finns. Bara texterna skilde. Samma kod fanns alltså på två ställen, och en ändring av hur valet fungerar måste göras två gånger (DRY).
+
+- **Före:**
+  
+```csharp
+private int AskForCategoryId()
+{
+    List<Category> categories = _categories.GetAll();
+
+    Console.WriteLine();
+    Console.WriteLine("Välj kategori: ");
+
+    foreach (Category category in categories)
+    {
+        Console.WriteLine($"{category.Id} - {category.Name}");
+    }
+
+    while (true)
+    {
+        int id = ConsoleInput.ReadInt("Kategorins nummer", min: 1);
+        if (categories.Any(c => c.Id == id))
+        {
+            return id;
+        }
+
+        ConsoleInput.WriteWarning($"Det finns ingen kategori med nummer {id}.");
+    }
+}
+
+private static int AskForChefId(List<Chef> chefs)
+{
+    Console.WriteLine();
+    Console.WriteLine("Välj kock: ");
+
+    foreach (Chef chef in chefs)
+    {
+        Console.WriteLine($"{chef.Id} - {chef.FirstName}");
+    }
+
+    while (true)
+    {
+        int id = ConsoleInput.ReadInt("Kockens nummer", min: 1);
+        if (chefs.Any(c => c.Id == id))
+        {
+            return id;
+        }
+
+        ConsoleInput.WriteWarning($"Det finns ingen kock med nummer {id}.");
+    }
+}
+```
+
+- **Efter:**
+
+```csharp
+private int AskForCategoryId() =>
+    AskForChoice("Välj kategori:", "Kategorins nummer", "kategori",
+        _categories.GetAll().Select(c => (Id: c.Id, Name: c.Name)).ToList());
+
+private static int AskForChefId(List<Chef> chefs) =>
+    AskForChoice("Välj kock:", "Kockens nummer", "kock",
+        chefs.Select(c => (Id: c.Id, Name: c.FirstName)).ToList());
+
+// Visar ett numrerat urval och frågar tills användaren väljer ett nummer som finns.
+private static int AskForChoice(string heading, string prompt, string noun, List<(int Id, string Name)> options)
+{
+    Console.WriteLine();
+    Console.WriteLine(heading);
+    foreach ((int id, string name) in options)
+    {
+        Console.WriteLine($"{id} - {name}");
+    }
+
+    while (true)
+    {
+        int chosen = ConsoleInput.ReadInt(prompt, min: 1);
+        if (options.Any(o => o.Id == chosen))
+        {
+            return chosen;
+        }
+
+        ConsoleInput.WriteWarning($"Det finns ingen {noun} med nummer {chosen}.");
+    }
+}
+```
+
+- **Varför blev det bättre?** Loopen finns nu på ett enda ställe istället för två, så en ändring görs en gång. De två metoderna som anropas från `AddRecipe` är bara en rad var, och att lägga till ett nytt val (t ex att välja måltidstyp) kräver bara ett anrop till `AskForChoice`. Felmeddelandena byggs på ett ställe och blir likadana. Beteendet för användaren är oförändrat. 
 
 ### 3. [...]
 
