@@ -4,18 +4,19 @@
 
 ## Grupp
 
-- **Gruppnamn:**
-- **Projekt:** (Hushållsbudget, Träningsbok, Sportstatistik eller Recept)
-- **Databas:** (SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller minnesdatabas, och kort varför)
-- **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
-- **Gränssnitt:** (konsol, Blazor eller MVC)
+- **Gruppnamn:** Drömtrion
+- **Projekt:** Recept
+- **Databas:** MongoDB (Atlas). Vi körde fildatabas i Inlämning 1 och uppgiften kräver en annan typ. MongoDB på Atlas valdes framför MongoDB i Docker för att slippa installera Docker.
+- **Databastyp i Inlämning 1 (fil eller server, för varje person):** Oliver: , Daniella: och Filippa: SQLite (EF Core).
+- **Gränssnitt:** Konsol
 
 ## Medlemmar
 
 | Namn | Roll i gruppen | Ansvar i koden (vilka klasser/delar) |
 | ---- | -------------- | ------------------------------------ |
-|      |                |                                      |
-|      |                |                                      |
+| Oliver |              |                                      |
+| Daniella |                |                                      |
+| Filippa | Ansvarar för Recept och kockar | `RecipeBuilder`, `RecipeCalculator`, `Recipe`, `Chef`, `Ingredient`, `RecipeMenu` |
 
 ## Vem gjorde vad
 
@@ -23,8 +24,9 @@ Skriv in varje persons git-namn exakt som det står i `git config user.name`. Sk
 
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
 |------|------------------------|----------------|---------------------------------------------------|
-| | | | |
-| | | | |
+| Oliver | | | |
+| Daniella | | | |
+| Filippa | `filippa-kolk` | `RecipeBuilder`, `RecipeCalculator`, kockval och `Chef` | README: gränssnittsplan, AI-deklaration, en refactoring-post. `peer_review_log.md`: ärenden och tester |
 
 ## Kanban
 
