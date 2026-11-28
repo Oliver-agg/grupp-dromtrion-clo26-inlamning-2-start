@@ -1,123 +1,56 @@
-# Inlämning 2: Grupparbete
+# Recept – grupp dromtrion
 
-> Projektnamn: [ändra till ert projektnamn]
+> Projektnamn: Recept (konsol)
 
----
+Ett konsolprogram för att spara recept, planera veckans måltider och få en inköpslista. Byggt i C# (.NET 10) med MongoDB som databas, som grupparbete i kursen Fördjupad OOP (YRGO CLO26).
 
-## Börja här
-
-Det här repot innehåller tolv projektmallar: fyra projekt (Hushållsbudget, Träningsbok, Sportstatistik, Recept) i tre gränssnitt (konsol, MVC, Blazor). Ni använder **en**.
-
-1. **Forka repot.** Klicka på **Fork** uppe till höger på repots GitHub-sida, och välj ert eget konto. **Reponamnet måste innehålla gruppens namn** (samma som i `GRUPP.md`), till exempel `grupp-kodkrigarna-clo26-inlamning-2-start`. Ändra namnet i fork-dialogen eller under **Settings** innan ni klonar.
-2. **Klona er fork** (inte originalrepot): `git clone https://github.com/<ert-användarnamn>/<repo-namn>.git`. Välj sedan ett projekt och ett gränssnitt, och radera de elva andra mapparna och deras rader i `Projekt.slnx`. Kör `dotnet build Projekt.slnx`. Finns det kvar rader för borttagna mappar går bygget sönder. Committa och pusha ändringarna till **er fork**.
-3. **Bjud in dina gruppkollegor och `marcusjobb`** som medarbetare: **Settings → Collaborators → Add people**.
-4. **Sätt upp en kanban** i Trello eller GitHub Projects. Bjud in `marcusjobb` så att läraren ser den.
-5. **Fyll i `GRUPP.md`**: gruppnamn, medlemmar, valt projekt, valt databas, kanban-länk och era gruppregler.
-6. **Bygg och kör:** `dotnet build`, sedan `dotnet run --project <ert projekt>`.
-7. **Kontrollera innan inlämning:** gå igenom [GATES.md](GATES.md) och kör [KODKONTROLL_PROMPT.md](KODKONTROLL_PROMPT.md) mot er kod.
-8. **Lämna in:** ladda ner zippen från er fork (**Code → Download ZIP**, på branchen `main`), och lämna in den på Classroom. En zip per grupp, och filen heter som er fork, till exempel `grupp-kodkrigarna-clo26-inlamning-2-start.zip`.
-
-**Reflektionen** skriver ni var för sig, i en egen fil som heter `<förnamn>-reflektion.md` (till exempel `marcus-reflektion.md`), och lämnar in den privat på Classroom. Namn, grupp och projekt står överst i filen. Den ligger inte i repot.
-
-**AI-stöd.** Kodkontrollen är en prompt som ni kör mot er egen kod: [KODKONTROLL_PROMPT.md](KODKONTROLL_PROMPT.md). Att köra den räknas som AI-stöd, och ska deklareras i README:n.
-
-**Testning och granskning** loggas i `peer_review_log.md`. Allt som krånglar, glitchar eller buggar loggas där, med hur det lösts.
-
-**README:n skriver ni själva.** Mallen är ett skelett. AI får användas, men det ska deklareras. Att köra kodkontrollen räknas också som AI-stöd.
-
-**Anpassa README:n till er presentation av projektet.** Skriv om den så att den beskriver ert projekt och era val, och inte står samma sak som mallen. Ta bort alla hakparenteser, instruktionstexter och kommentarer som bara hör till mallen.
-
-**Git:** gör varje commit med er egen identitet (`git config user.name` och `user.email`). Använd gärna GitHubs noreply-adress som e-post, så att er privata adress inte syns. Skriv inte om historiken (inga force-push eller squash på `main`). Läraren läser bidrag ur git-historiken.
-
-**Er fork kan vara publik.** Lägg aldrig hemligheter eller personuppgifter i repot.
-
-Koden ska följa Clean Code, DRY, SRP och SoC. Namn på klasser, metoder, variabler och tabeller är på engelska, men utskrifter och kommentarer är på svenska. Ingen connectionstring i koden. Minst tre commits.
+- Gruppen, medlemmar och regler: [GRUPP.md](GRUPP.md)
+- Våra gemensamma beslut och vem som äger vilka filer: [BESLUT.md](BESLUT.md)
+- Testning och problem vi löst: [peer_review_log.md](peer_review_log.md)
 
 ---
 
 ## Så kör du projektet
 
-### Databas
+### 1. Databas
 
-Ni väljer databas själva: SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller en minnesdatabas. Motivera valet i reflektionen. Läraren kör er kod mot en egen, tom databas, så er kod måste bygga och seeda allt själv.
+Programmet använder MongoDB, som är en databasserver. Vi har utvecklat mot **MongoDB Atlas** (gratisklustret M0), men programmet fungerar mot vilken MongoDB-server som helst, till exempel lokalt i Docker:
 
-**A. SQLite (en fil, ingen server).** Enklast att komma igång med:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite
-```
-Connectionstringen blir till exempel `Data Source=projekt.db`. Använd en **relativ** sökväg, inte `C:\...`.
-
-**B. MongoDB lokalt med Docker** (kräver Docker Desktop eller Docker Engine):
 ```bash
 docker run -d -p 27017:27017 --name mongo mongo:latest
-dotnet add package MongoDB.Driver
-```
-Connectionstringen blir `mongodb://localhost:27017`.
-
-**C. MongoDB Atlas i molnet** (gratis konto, ingen installation):
-1. Skapa ett konto på [mongodb.com/atlas](https://www.mongodb.com/cloud/atlas/register).
-2. Skapa ett gratiskluster (M0). Välj närmaste region.
-3. Under **Database Access**: skapa en databasanvändare med ett eget lösenord. Spara lösenordet.
-4. Under **Network Access**: lägg till er egen IP-adress (**Add Current IP Address**).
-5. Under **Database → Connect → Drivers**: kopiera connectionstringen. Den börjar med `mongodb+srv://`. Byt ut `<password>` mot ert lösenord.
-6. Installera drivrutinen: `dotnet add package MongoDB.Driver`.
-
-Atlas gränssnitt ändras ibland, så gå efter de rubriker som finns där.
-
-**D. MySQL med Docker:**
-```bash
-docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=<ert lösenord> -p 3306:3306 mysql:8
-dotnet add package Pomelo.EntityFrameworkCore.MySql
-```
-Connectionstringen blir till exempel `server=localhost;port=3306;user=root;password=<ert lösenord>;database=projekt`.
-
-**E. PostgreSQL med Docker:**
-```bash
-docker run -d --name postgres -e POSTGRES_PASSWORD=<ert lösenord> -p 5432:5432 postgres:16
-dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
-```
-Connectionstringen blir till exempel `Host=localhost;Port=5432;Username=postgres;Password=<ert lösenord>;Database=projekt`.
-
-**F. SQL Server med Docker:**
-```bash
-docker run -d --name sqlserver -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=<ett starkt lösenord> -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-```
-Connectionstringen blir till exempel `Server=localhost,1433;User Id=sa;Password=<ett starkt lösenord>;TrustServerCertificate=True;Database=projekt`.
-
-**G. Minnesdatabas (EF Core InMemory).** Data försvinner när programmet stängs, så programmet bygger och seedar vid varje start:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.InMemory
 ```
 
-Lösenorden ovan är platshållare. Lägg dem aldrig i koden eller i repot, bara i user-secrets.
+### 2. Connectionstring
 
-### Connectionstring (user-secrets)
-
-Connectionstringen ligger aldrig i koden, aldrig i repot och aldrig i zippen. Den sparas i en secrets-fil på er dator:
+Connectionstringen ligger aldrig i koden eller i repot. Programmet läser den från user-secrets med nyckeln `DB_CONNECTION`. Projektet har redan ett `UserSecretsId`, så `init` behövs inte:
 
 ```bash
-dotnet user-secrets init --project <ert projekt>
-dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project <ert projekt>
+dotnet user-secrets set "DB_CONNECTION" "<din connectionstring>" --project Recept-Konsol
 ```
 
-Läraren kör er kod mot sin egen Docker-server och sätter connectionstringen själv. Ni lämnar ingen connectionstring. Er kod måste därför bygga och seeda hela databasen själv vid första start.
+Exempel på connectionstring:
+- Lokalt i Docker: `mongodb://localhost:27017`
+- Atlas: `mongodb+srv://<användare>:<lösenord>@<kluster>.mongodb.net/`
 
-### Starta programmet
+Det går också att sätta `DB_CONNECTION` som miljövariabel.
+
+### 3. Starta programmet
 
 ```bash
-dotnet run --project <ert projekt, till exempel Hushallsbudget>
+dotnet run --project Recept-Konsol
 ```
 
-Vid första start skapar programmet databasen och lägger in exempeldata, om databasen är tom.
+Vid första start skapar programmet databasen `recept` och lägger in exempeldata om den är tom: de sex standardkategorierna, två exempelrecept och en kock. Ingen manuell uppsättning behövs.
+
+Saknas connectionstringen, är den felskriven eller svarar inte databasen inom 5 sekunder, visas ett meddelande på svenska i stället för att programmet kraschar.
 
 ---
 
 ## Upplägg
 
-- **Gränssnitt:** [konsol / Blazor / MVC]
-- **Databas:** [SQLite / MySQL / SQL Server / PostgreSQL / MongoDB / minnesdatabas]
-- **App:** [kort beskrivning]
+- **Gränssnitt:** konsol
+- **Databas:** MongoDB (databasserver), via paketet MongoDB.Driver
+- **App:** Recept med ingredienser, kategori, kock och anteckning. Recepten kan räknas om till ett annat antal portioner och sökas på ingrediens. Kategorier har en valfri gräns per vecka, och användaren varnas vid 80 % och 100 % av gränsen. Veckoplanen räknar veckor från måndag till söndag, och inköpslistan summerar samma ingrediens med samma enhet till en rad.
 
 ## Gränssnittsplan
 
@@ -177,28 +110,209 @@ flowchart TD
 
 Kort förklaring: huvudmenyn visar alla funktioner. Val 2 kräver minst en kock, eftersom varje recept har en kock (beslut 4). Mängd och enhet kontrolleras av `RecipeBuilder`. Val 9 och 10 öppnar egna undermenyer, och 0 i en undermeny går tillbaka till huvudmenyn.
 
+
 ## UML-klassdiagram
 
-<!-- Ersätt klassen Ersatt med era egna klasser och relationer. Mermaid behöver minst en klass för att rendera. -->
 ```mermaid
 classDiagram
-    class Ersatt {
-        +Egenskap
+    direction LR
+
+    class Recipe {
+        +int Id
+        +string Name
+        +int Servings
+        +List~Ingredient~ Ingredients
+        +int CategoryId
+        +int ChefId
+        +string Note
     }
+    class Ingredient {
+        +string Name
+        +decimal Amount
+        +string Unit
+    }
+    class Chef {
+        +int Id
+        +string FirstName
+    }
+    class Category {
+        +int Id
+        +string Name
+        +int MaxPerWeek
+    }
+    class PlannedMeal {
+        +int Id
+        +DateOnly Date
+        +int RecipeId
+    }
+    class CategoryWarning {
+        +int Id
+        +int CategoryId
+        +int Year
+        +int Week
+        +int Level
+    }
+    class ShoppingListItem {
+        +string Name
+        +decimal Amount
+        +string Unit
+    }
+
+    class IRecipeRepository {
+        <<interface>>
+        +GetAllRecipes() List~Recipe~
+        +AddRecipe(recipe)
+        +SearchByIngredient(name) List~Recipe~
+        +MoveRecipesToCategory(from, to)
+        +GetAllChefs() List~Chef~
+        +AddChef(chef)
+    }
+    class ICategoryRepository {
+        <<interface>>
+        +GetAll() List~Category~
+        +Add(category)
+        +Update(category)
+        +Delete(id)
+    }
+    class IMealPlanRepository {
+        <<interface>>
+        +GetPlannedMeals(from, to) List~PlannedMeal~
+        +AddPlannedMeal(meal)
+        +HasWarning(categoryId, year, week, level) bool
+        +AddWarning(warning)
+    }
+
+    class MongoContext {
+        +GetCollection(name)
+        +GetNextId(counterName) int
+    }
+    class MongoRecipeRepository
+    class MongoCategoryRepository
+    class MongoMealPlanRepository
+
+    class RepositoryFactory {
+        <<static>>
+        +Create() IRecipeRepository
+        +CreateCategoryService() ICategoryService
+        +CreateMealPlanRepository() IMealPlanRepository
+        +CreateCategoryLimitChecker() CategoryLimitChecker
+    }
+
+    class IMealPlanService {
+        <<interface>>
+        +PlanMeal(recipeId, date) List~string~
+        +GetWeekPlan(year, week) List~PlannedMeal~
+        +GetShoppingList(year, week) List~ShoppingListItem~
+    }
+    class ICategoryService {
+        <<interface>>
+        +GetAll() List~Category~
+        +Add(name)
+        +Delete(categoryId)
+        +SetWeeklyLimit(categoryId, max)
+    }
+    class IRecipeCalculator {
+        <<interface>>
+        +ScaleIngredients(recipe, servings) List~Ingredient~
+        +FormatAmount(amount, unit) string
+    }
+    class MealPlanService
+    class CategoryService
+    class RecipeCalculator
+    class CategoryLimitChecker {
+        +CheckWarnings(date) List~string~
+    }
+    class RecipeBuilder {
+        +WithName(name) RecipeBuilder
+        +WithIngredient(name, amount, unit) RecipeBuilder
+        +Build() Recipe
+    }
+
+    Recipe "1" *-- "*" Ingredient : innehåller
+    Recipe --> Category : CategoryId
+    Recipe --> Chef : ChefId
+    PlannedMeal --> Recipe : RecipeId
+    CategoryWarning --> Category : CategoryId
+
+    IRecipeRepository <|.. MongoRecipeRepository
+    ICategoryRepository <|.. MongoCategoryRepository
+    IMealPlanRepository <|.. MongoMealPlanRepository
+    MongoRecipeRepository --> MongoContext
+    MongoCategoryRepository --> MongoContext
+    MongoMealPlanRepository --> MongoContext
+    RepositoryFactory ..> MongoContext : skapar en gång
+
+    IMealPlanService <|.. MealPlanService
+    ICategoryService <|.. CategoryService
+    IRecipeCalculator <|.. RecipeCalculator
+    MealPlanService --> IMealPlanRepository
+    MealPlanService --> IRecipeRepository
+    MealPlanService --> CategoryLimitChecker
+    CategoryService --> ICategoryRepository
+    CategoryService --> IRecipeRepository
+    CategoryLimitChecker --> IMealPlanRepository
+    RecipeBuilder ..> Recipe : skapar
 ```
 
-Kort förklaring: [vad är klass, vad är relation, varför ser det ut så här?]
+**Hur man läser diagrammet**
+
+- **Klass:** en ruta. Överst står namnet, i mitten egenskaperna (data) och nederst metoderna (vad den kan göra). `+` betyder att något är publikt, alltså syns utanför klassen.
+- **Interface:** en ruta märkt `<<interface>>`. Det är ett kontrakt som säger vilka metoder som måste finnas, men inte hur de fungerar.
+- **Relationer:**
+  - `Recipe *-- Ingredient` (fylld romb): **komposition**. Ingredienserna är en del av receptet och finns inte utan det. I MongoDB sparas de därför inuti receptdokumentet.
+  - `Recipe --> Category` (pil): **association**. Receptet pekar på en kategori med ett nummer (`CategoryId`). Samma sak för kock, planerad måltid och varning.
+  - `IRecipeRepository <|.. MongoRecipeRepository` (streckad linje med tom triangel): **implementation**. Klassen följer interfacet.
+  - `..>` (streckad pil): **beroende**. Klassen skapar eller använder något tillfälligt, till exempel att `RecipeBuilder` skapar ett `Recipe`.
+
+**Varför ser det ut så här?**
+
+Programmet är uppdelat i lager, där varje lager bara pratar med lagret under via interface:
+
+1. **UI** (menyerna, inte med i diagrammet för att hålla det läsbart) frågar användaren och visar resultatet.
+2. **Services** innehåller reglerna: att en vecka börjar på måndag, att "Övrigt" inte kan tas bort, när en varning ska visas.
+3. **Repositories** sparar och hämtar, utan regler. Varje del (recept, kategorier, veckoplan) har sitt eget interface, så att varje klass har ett ansvar (SRP).
+4. **`MongoContext`** är den enda klassen som vet hur man ansluter till MongoDB. Alla repositories delar på den, så att anslutning och numrering bara finns på ett ställe (DRY).
+
+`RepositoryFactory` (Factory) skapar allt som pratar med databasen, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. Eftersom services bara känner till interfacen skulle databasen kunna bytas ut utan att services eller menyer behöver ändras. `InMemoryRecipeRepository` är inte med, eftersom den bara används som källa för exempeldata.
 
 ## Refactoring-logg
 
 Minst tre förbättringar i er egen kod, före och efter:
 
-### 1. [Vad ändrade ni?]
+### 1. En gemensam databasanslutning (Oliver)
 
-- **Problem:**
-- **Före:**
-- **Efter:**
-- **Varför blev det bättre?**
+- **Problem:** `MongoRecipeRepository` och `MongoCategoryRepository` skapade var sin anslutning till MongoDB. Dessutom räknade de fram nästa id på olika sätt, och bara den ena kontrollerade att databasen svarade. Samma jobb fanns alltså på två ställen, och de betedde sig olika.
+- **Före:** varje repository tog emot connectionstringen och skötte allt själv.
+  ```csharp
+  public MongoCategoryRepository(string connectionString)
+  {
+      var client = new MongoClient(connectionString);
+      _categories = client.GetDatabase("recept").GetCollection<Category>("categories");
+  }
+
+  public void Add(Category category)
+  {
+      Category? last = _categories.Find(FilterDefinition<Category>.Empty)
+          .SortByDescending(c => c.Id).Limit(1).FirstOrDefault();
+      category.Id = (last?.Id ?? 0) + 1;
+      _categories.InsertOne(category);
+  }
+  ```
+- **Efter:** en ny klass, `MongoContext`, ansluter, kontrollerar att databasen svarar och delar ut nya id. `RepositoryFactory` skapar den en gång, och alla repositories tar emot den.
+  ```csharp
+  public MongoCategoryRepository(MongoContext context)
+  {
+      _context = context;
+      _categories = context.GetCollection<Category>("categories");
+  }
+
+  public void Add(Category category)
+  {
+      category.Id = _context.GetNextId("categories");
+      _categories.InsertOne(category);
+  }
+  ```
+- **Varför blev det bättre?** Anslutningen och numreringen finns på ett ställe (DRY), och varje repository gör bara en sak, att spara och hämta (SRP). Alla repositories får samma felhantering när databasen inte svarar. Numreringen är också säkrare: det gamla sättet, att ta högsta id plus 1, kunde ge samma nummer två gånger om två personer lade till något samtidigt. `GetNextId` räknar upp i ett enda steg i databasen. Commit `0d281c5`.
 
 ### 2. [...]
 
@@ -234,7 +348,11 @@ AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och 
 
 Om ni inte använt AI: skriv "Ingen AI användes".
 
+
 ## Tekniker
 
 - C# / .NET 10
-- [Lägg till de paket ni använt]
+- MongoDB.Driver 3.14.1 – kopplingen till MongoDB
+- Microsoft.Extensions.Configuration.UserSecrets 11.0.0 – läser `DB_CONNECTION` från user-secrets
+- Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0 – läser `DB_CONNECTION` från en miljövariabel
+- MongoDB Atlas (M0) under utvecklingen
