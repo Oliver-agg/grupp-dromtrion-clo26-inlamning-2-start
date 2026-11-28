@@ -128,10 +128,12 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 | T4 | 2026-11-28 | Oliver | Visa veckoplan för 2025 vecka 53 | "År 2025 har ingen vecka 53." | OK |
 | T5 | 2026-11-28 | Oliver | Planera recept 99 | Varning direkt, ingen fråga om datum | OK |
 | T6 | 2026-11-28 | Oliver | Starta om och visa vecka 47 | Måltiderna finns kvar (sparas i Atlas) | OK |
+| T7 | 2026-11-28 | Filippa | Stort 1: La till receptet "Pannkakor test" (kategori Efterrätt), kock Kim, 4 portioner, 2,5 dl vetemjöl och 6 dl mjölk). Kontrollerade i Atlas, startade om och visade receptet med val 3, och visade det för 2 portioner med val 8.| Receptet sparas i Atlas och finns kvar efter omstart. Visar "2,5 dl vetemjöl" för 4 portioner, "Kategori: Efterrätt" och "Kock: Kim", och "1,25 dl vetemjöl" för 2 portioner. Receptet är sedan testet borttaget. | OK |
+| T8 | 2026-11-28 | Filippa | Story 6: La till en ingrediens med mängden "abc", sedan mängden 0. Avslutade utan fler ingredienser och visade recepetet. | "Skriv ett tal, till exempel 2,5" vid "abc" och "Mängden måste vara större än 0" vid 0. Ingen ingrediens sparas, och programmet kraschar inte. | OK |
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 5
-- Antal lösta: 5
+- Antal ärenden totalt: 7
+- Antal lösta: 7
 - Antal accepterade (kvar, med motivering): 0
 - Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång:
