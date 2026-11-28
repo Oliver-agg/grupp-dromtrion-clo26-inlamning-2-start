@@ -131,7 +131,7 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 4
-- Antal lösta: 4
+- Antal ärenden totalt: 5
+- Antal lösta: 5
 - Antal accepterade (kvar, med motivering): 0
 - Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång:
