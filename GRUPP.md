@@ -20,11 +20,10 @@
 
 ## Vem gjorde vad
 
-Skriv in varje persons git-namn exakt som det står i `git config user.name`. Skriv ingen e-postadress här. Läraren använder tabellen mot git-historiken. Beskriv ansvaret konkret: vilka klasser, menyer, tester eller dokument.
-
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
 |------|------------------------|----------------|---------------------------------------------------|
-| Oliver | `Oliver-agg` | `MongoContext`, `MongoRecipeRepository`, `MongoMealPlanRepository`, `MealPlanService` (veckoplan, inköpslista) | README (beskrivning, upplägg, UML, refactoring 1, tekniker), `BESLUT.md`, `peer_review_log.md` (P5, T1–T6) || Daniella | | | |
+| Oliver | `Oliver-agg` | `MongoContext`, `MongoRecipeRepository`, `MongoMealPlanRepository`, `MealPlanService` (veckoplan, inköpslista) | README (beskrivning, upplägg, UML, refactoring 1, tekniker), `BESLUT.md`, `peer_review_log.md` (P5, T1–T6) |
+| Daniella | | | |
 | Filippa | `filippa-kolk` | `RecipeBuilder`, `RecipeCalculator`, kockval och `Chef` | README: gränssnittsplan, AI-deklaration, en refactoring-post. `peer_review_log.md`: ärenden och tester |
 
 ## Kanban
