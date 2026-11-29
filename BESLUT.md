@@ -63,6 +63,7 @@ Nästa nummer räknas fram i collection `counters` med `MongoContext.GetNextId`.
 `Id`, `Name`, `Servings`, `Ingredients`, `CategoryId` (krävs), `ChefId`, `Note` (valfri, tom text = ingen anteckning).
 **Förslag:** `ChefId` blir obligatoriskt och väljs i menyn när ett recept läggs till, eftersom beställningen säger att kocken är den som skapat receptet. (Filippa)
 Ingredienser sparas inuti receptet och behöver inget eget Id.
+Obs: `Recipe.ChefId` är kvar som `int?` i modellen, så att äldre recept utan kock går att läsa från Atlas (de visas som "(okänd kock)"). Kocken är obligatorisk när ett recept läggs till via menyn eller `RecipeBuilder`. Finns inga kockar visar menyn en varning och receptet läggs inte till. (Filippa)
 
 ### 5. Chef
 **Förslag:** bara `Id` och `FirstName`. Beställningen säger att förnamn räcker. Övriga fält är personuppgifter som programmet inte använder (dataminimering, GDPR), och `Religion` är en känslig personuppgift.
@@ -106,6 +107,10 @@ Factory (`RepositoryFactory`), Builder (`RecipeBuilder`) och Repository. Observe
 - **Alla:** en förbättring var i refactoring-loggen.
 
 Alla skriver i samma fil: kör `git pull` direkt innan du skriver och pusha direkt efteråt.
+
+### 15. RecipeBuilder kontrollerar reglerna på ett ställe
+`With...`-metoderna i `RecipeBuilder` sätter bara värden. Namn, portioner, kategori och kock kontrolleras i `Build()`. Ingredienser (mängd större än 0 och enhet ur listan) kontrolleras direkt i `WithIngredient`, så att menyn kan fråga om en ingrediens utan att börja om. Felaktiga värden ger en `ArgumentException` med ett svenskt meddelande som menyn visar. (Filippa)
+*Alternativ: kontrollera i `RecipeMenu`. Valdes bort: exempelrecepten i seed-datan skulle inte få samma kontroll. Kontrollera i varje `With...`-metod och dessutom i `Build()`: så var det först, valdes bort eftersom samma regel då fanns på två ställen (DRY).*
 
 ---
 
