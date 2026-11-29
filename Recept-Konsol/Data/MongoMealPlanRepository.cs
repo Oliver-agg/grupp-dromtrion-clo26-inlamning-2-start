@@ -37,8 +37,6 @@ public class MongoMealPlanRepository : IMealPlanRepository
         _meals.InsertOne(meal);
     }
 
-    public void DeletePlannedMeal(int id) =>
-        _meals.DeleteOne(m => m.Id == id);
 
     public bool HasWarning(int categoryId, int year, int week, int level) =>
         _warnings.Find(w =>

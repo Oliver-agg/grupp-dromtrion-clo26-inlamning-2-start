@@ -49,7 +49,6 @@ public class InMemoryRecipeRepository : IRecipeRepository
 
     public void AddChef(Chef chef)
     {
-        // Du behöver bygga ut detta mer: beställningen säger att programmet ska klara 1–5 kockar.
         chef.Id = _nextChefId++;
         _chefs.Add(chef);
     }

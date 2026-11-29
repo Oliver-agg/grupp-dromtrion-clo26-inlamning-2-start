@@ -20,5 +20,4 @@ public interface IRecipeRepository
     List<Chef> GetAllChefs();
     void AddChef(Chef chef);
 
-    // Du behöver bygga ut detta mer: metoder för kategorier och veckoplan när ni sparar dem i databasen.
 }

@@ -20,7 +20,7 @@ public class MealPlanService : IMealPlanService
         _limitChecker = limitChecker;
     }
 
-    // Sparar måltiden. Varningar vid 80 % och 100 % av kategorins gräns
+    // Sparar måltiden och returnerar varningar vid 80 % och 100 % av kategorins gräns
     public List<string> PlanMeal(int recipeId, DateOnly date)
     {
         if (_recipes.GetRecipe(recipeId) is null)
