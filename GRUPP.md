@@ -1,8 +1,4 @@
-# Gruppen
-
-> Fyll i det här innan ni börjar koda. Läraren använder filen för att veta vem som gjort vad.
-
-## Grupp
+# Grupp
 
 - **Gruppnamn:** Drömtrion
 - **Projekt:** Recept
