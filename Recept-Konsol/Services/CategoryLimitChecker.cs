@@ -34,11 +34,15 @@ public class CategoryLimitChecker
         int week = ISOWeek.GetWeekOfYear(dateTime);
 
         DateOnly monday = DateOnly.FromDateTime(ISOWeek.ToDateTime(year, week, DayOfWeek.Monday));
-
         DateOnly sunday = monday.AddDays(6);
 
         // Hämta veckans planerade måltider.
         List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+        // Slår upp varje måltids kategori en gång, istället för en gång per kategori.
+        List<int> mealCategoryIds = plannedMeals
+            .Select(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId ?? -1)
+            .ToList();
 
         // Kontrollera alla kategorier som har en veckogräns.
         foreach (Category category in _categories.GetAll())
@@ -49,7 +53,7 @@ public class CategoryLimitChecker
             }
 
             // Räkna hur många planerade recept som tillhör kategorin.
-            int count = plannedMeals.Count(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId == category.Id);
+            int count = mealCategoryIds.Count(id => id == category.Id);
 
             // 100%: gränsen är nådd.
             if(count >= limit)
@@ -63,7 +67,7 @@ public class CategoryLimitChecker
                         Week = week,
                         Level = 100
                     });
-                    messages.Add($"{category.Name} har nått 100% av gränsen.");
+                    messages.Add($"{category.Name} har nått 100 % av gränsen.");
                 }
             }
 
@@ -81,7 +85,7 @@ public class CategoryLimitChecker
                         Week = week,
                         Level = 80
                     });
-                    messages.Add($"{category.Name} är på 80% av gränsen.");
+                    messages.Add($"{category.Name} är på 80 % av gränsen.");
                 }
             }
         }
