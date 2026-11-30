@@ -273,7 +273,7 @@ Programmet är uppdelat i lager, där varje lager bara pratar med lagret under v
 3. **Repositories** sparar och hämtar, utan regler. Varje del (recept, kategorier, veckoplan) har sitt eget interface, så att varje klass har ett ansvar (SRP).
 4. **`MongoContext`** är den enda klassen som vet hur man ansluter till MongoDB. Alla repositories delar på den, så att anslutning och numrering bara finns på ett ställe (DRY).
 
-`RepositoryFactory` (Factory) skapar allt som pratar med databasen, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. Eftersom services bara känner till interfacen skulle databasen kunna bytas ut utan att services eller menyer behöver ändras. `InMemoryRecipeRepository` är inte med, eftersom den bara används som källa för exempeldata.
+`RepositoryFactory` (Factory) skapar allt som pratar med databasen, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. Eftersom services bara känner till interfacen skulle databasen kunna bytas ut utan att services eller menyer behöver ändras. 
 
 ## Refactoring-logg
 
