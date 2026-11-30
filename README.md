@@ -403,7 +403,57 @@ private static int AskForChoice(string heading, string prompt, string noun, List
 
 - **Varför blev det bättre?** Loopen finns nu på ett enda ställe istället för två, så en ändring görs en gång. De två metoderna som anropas från `AddRecipe` är bara en rad var, och att lägga till ett nytt val (t ex att välja måltidstyp) kräver bara ett anrop till `AskForChoice`. Felmeddelandena byggs på ett ställe och blir likadana. Beteendet för användaren är oförändrat. 
 
-### 3. [...]
+### 3. Färre databasanrop i CategoryLimitChecker (effektivitet)
+
+- **Problem:** `CheckWarnings` hämtade varje planerad måltids recept (`GetRecipe`) en gång för varje kategori med gräns. Med k kategorier   med gräns och m måltider i veckan blev det k*m anrop i databasen varje gång en måltid planerades, trots att svaret för en måltid alltid är detsamma.
+
+- **Före:** 
+```csharp
+// Hämta veckans planerade måltider.
+List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+// Kontrollera alla kategorier som har en veckogräns.
+foreach (Category category in _categories.GetAll())
+{
+    if (category.MaxPerWeek is not int limit)
+    {
+        continue;
+    }
+
+    // Räkna hur många planerade recept som tillhör kategorin.
+    int count = plannedMeals.Count(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId == category.Id);
+
+    // ...
+}
+```
+
+- **Efter:**
+
+```csharp
+// Hämta veckans planerade måltider.
+List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+// Slår upp varje måltids kategori en gång, i stället för en gång per kategori.
+List<int> mealCategoryIds = plannedMeals
+    .Select(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId ?? -1)
+    .ToList();
+
+// Kontrollera alla kategorier som har en veckogräns.
+foreach (Category category in _categories.GetAll())
+{
+    if (category.MaxPerWeek is not int limit)
+    {
+        continue;
+    }
+
+    // Räkna hur många planerade recept som tillhör kategorin.
+    int count = mealCategoryIds.Count(id => id == category.Id);
+
+    // ...
+}
+```
+
+- **Varför det blev bättre?** Varje måltids recept hämtas nu en gång, oavsett hur många kategorier som har en gräns. Programmet svarar snabbare mot Atlas, och raden som räknar blir kortare och lättare att läsa. En måltid vars recept har tagits bort får kategori -1 och räknas till ingen kategori, precis som förut. Beteendet för användaren är oförändrat; samma varningar visas vid samma tillfällen. Commit `f0c36b1`
 
 ## Fält och data
 
