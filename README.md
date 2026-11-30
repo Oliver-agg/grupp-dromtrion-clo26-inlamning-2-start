@@ -457,10 +457,10 @@ foreach (Category category in _categories.GetAll())
 
 ## Fält och data
 
-Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet behöver och har tagit bort resten, både ur okden och ur databasen. Det enda fältet som är en personuppgift är kockens förnamn. Vi sparar inga andra uppgifter om personer (dataminimering). Ändamålet är att visa vem som skapat ett recept och då räcker det med ett förnamn.
+Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet behöver och har tagit bort resten, både ur koden och ur databasen. Det enda fältet som är en personuppgift är kockens förnamn. Vi sparar inga andra uppgifter om personer (dataminimering). 
 
-| Entitet | Fält | Behålls / tas bort | Motivering |
-|---------|------|--------------------|------------|
+Ändamålet är att visa vem som skapat ett recept och då räcker det med ett förnamn. Fälten för kocken kom från beställarens gamla Excel-ark. Vi tog bort allt utom förnamn, både ur koden och ur databasen (de gamla kockarna i Atlas tömdes).
+
 | Entitet | Fält | Behålls / tas bort | Motivering |
 |---------|------|--------------------|------------|
 | Recipe | Id | Behålls | Menyerna frågar efter receptets nummer. Numret räknas upp i databasen (beslut 2). |
@@ -476,7 +476,11 @@ Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet beh�
 | Ingredient | Id | Läggs inte till | Ingrediensen ligger inuti receptdokumentet och hittas aldrig på egen hand. Ett eget id behövs bara i en relationsdatabas. |
 | Chef | Id | Behålls | Receptet pekar på kocken med ChefId. |
 | Chef | FirstName | Behålls | Beställningen säger att förnamn räcker. |
-| Chef | (övriga fält i startmodellen, bland annat Religion) | Tas bort | Programmet använder dem inte. Det är personuppgifter, och Religion är en känslig personuppgift. Vi samlar bara in det vi behöver (dataminimering enligt GDPR). |
+| Chef | LastName | Tas bort | Beställningen säger att förnamn räcker. Ett efternamn tillsammans med förnamnet gör personen lättare att identifiera, och programmet behöver inte veta det. |
+| Chef | BirthDate | Tas bort | Programmet använder inte födelsedatum. Det är en personuppgift som kan identifiera en person, och det finns inget ändamål som kräver den (dataminimering). |
+| Chef | HairColor | Tas bort | Har ingen koppling till recept eller veckoplan. Uppgifter om utseende sparas inte utan ändamål. |
+| Chef | HeightCm | Tas bort | Har ingen koppling till något i programmet. En kroppsuppgift som inte behövs ska inte sparas. |
+| Chef | Religion | Tas bort | Religion är en känslig personuppgift (särskild kategori i GDPR) och har ingen koppling till recept. Den ska inte samlas in alls. |
 | Category | Id | Behålls | Receptets CategoryId och veckovarningarna pekar på kategorin. |
 | Category | Name | Behålls | Visas för användaren. Får inte vara tomt eller finnas två gånger. |
 | Category | MaxPerWeek | Behålls (valfri) | Gränsen per vecka. Tom betyder ingen gräns. |
@@ -484,7 +488,7 @@ Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet beh�
 | PlannedMeal | Date | Behålls | Måltidens dag. Veckan räknas fram ur datumet (måndag till söndag), så ingen separat veckokolumn sparas. |
 | PlannedMeal | RecipeId | Behålls | Pekar på receptet. Vi kopierar inte receptets data, så ändringar i receptet syns i planen. |
 | CategoryWarning | Id | Behålls | Identifierar den sparade varningen. |
-| CategoryWarning | CategoryId, Year, Week, Level | Behålls | Så att samma varning (80 eller 100 %) inte visas igen samma vecka, inte ens efter omstart (önskemål 4). |
+| CategoryWarning | CategoryId, Year, Week, Level | Behålls | Så att samma varning (80 eller 100 %) inte visas igen samma vecka, inte ens efter omstart |
 | ShoppingListItem | Name, Amount, Unit | Sparas inte | Inköpslistan räknas fram ur veckoplanen varje gång, så den visar alltid aktuell data. Vi lagrar alltså ingen dubblett. |
 
 ## Designmönster
@@ -496,8 +500,6 @@ Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet beh�
 | Repository | `IRecipeRepository`, `ICategoryRepository`, `IMealPlanRepository` och deras Mongo-klasser | Skiljer lagring från regler. Services och menyer känner bara till interfacen, så databasen kan bytas utan att de ändras. |
 
 Mönster vi valt bort: **Observer.** Varningarna vid 80 % och 100 % kontrolleras med ett enkelt anrop i `PlanMeal` till `CategoryLimitChecker`. Det finns bara en lyssnare, och Observer hade lagt till prenumeranter och händelser som ingen behöver.
-
-Mönster ni valt bort: [ange vilka och varför]
 
 ## Granskning
 
