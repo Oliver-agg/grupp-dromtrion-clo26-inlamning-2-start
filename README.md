@@ -407,17 +407,45 @@ private static int AskForChoice(string heading, string prompt, string noun, List
 
 ## Fält och data
 
-Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och ta bort resten, både ur koden och ur databasen. Motivera varje fält, oavsett om ni behåller eller tar bort det.
+Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet behöver och har tagit bort resten, både ur okden och ur databasen. Det enda fältet som är en personuppgift är kockens förnamn. Vi sparar inga andra uppgifter om personer (dataminimering). Ändamålet är att visa vem som skapat ett recept och då räcker det med ett förnamn.
 
 | Entitet | Fält | Behålls / tas bort | Motivering |
 |---------|------|--------------------|------------|
-| | | | |
+| Entitet | Fält | Behålls / tas bort | Motivering |
+|---------|------|--------------------|------------|
+| Recipe | Id | Behålls | Menyerna frågar efter receptets nummer. Numret räknas upp i databasen (beslut 2). |
+| Recipe | Name | Behålls | Receptet måste kunna kännas igen i listor och sökningar. Får inte vara tomt. |
+| Recipe | Servings | Behålls | Behövs för att räkna om mängderna till ett annat antal portioner. Minst 1. |
+| Recipe | Ingredients | Behålls | Receptets innehåll. Sparas inuti receptet, eftersom en ingrediens inte finns utan sitt recept. |
+| Recipe | CategoryId | Behålls | Krävs av beställningen. Behövs för veckogränsen per kategori. |
+| Recipe | ChefId | Behålls | Beställningen säger att programmet ska visa vem som skapat receptet. Kontrolleras i `RecipeBuilder`. |
+| Recipe | Note | Behålls (valfri) | Beställningen kräver en valfri anteckning. Tom text betyder ingen anteckning. |
+| Ingredient | Name | Behålls | Behövs för visning, sökning och för att summera inköpslistan. |
+| Ingredient | Amount | Behålls | Mängden räknas om vid andra portioner och summeras i inköpslistan. Måste vara större än 0. |
+| Ingredient | Unit | Behålls | Väljs ur en fast lista (dl, l, msk, tsk, krm, g, kg, st), så att inköpslistan kan summera samma ingrediens. |
+| Ingredient | Id | Läggs inte till | Ingrediensen ligger inuti receptdokumentet och hittas aldrig på egen hand. Ett eget id behövs bara i en relationsdatabas. |
+| Chef | Id | Behålls | Receptet pekar på kocken med ChefId. |
+| Chef | FirstName | Behålls | Beställningen säger att förnamn räcker. |
+| Chef | (övriga fält i startmodellen, bland annat Religion) | Tas bort | Programmet använder dem inte. Det är personuppgifter, och Religion är en känslig personuppgift. Vi samlar bara in det vi behöver (dataminimering enligt GDPR). |
+| Category | Id | Behålls | Receptets CategoryId och veckovarningarna pekar på kategorin. |
+| Category | Name | Behålls | Visas för användaren. Får inte vara tomt eller finnas två gånger. |
+| Category | MaxPerWeek | Behålls (valfri) | Gränsen per vecka. Tom betyder ingen gräns. |
+| PlannedMeal | Id | Behålls | Gör att en planerad måltid kan hittas och tas bort. |
+| PlannedMeal | Date | Behålls | Måltidens dag. Veckan räknas fram ur datumet (måndag till söndag), så ingen separat veckokolumn sparas. |
+| PlannedMeal | RecipeId | Behålls | Pekar på receptet. Vi kopierar inte receptets data, så ändringar i receptet syns i planen. |
+| CategoryWarning | Id | Behålls | Identifierar den sparade varningen. |
+| CategoryWarning | CategoryId, Year, Week, Level | Behålls | Så att samma varning (80 eller 100 %) inte visas igen samma vecka, inte ens efter omstart (önskemål 4). |
+| ShoppingListItem | Name, Amount, Unit | Sparas inte | Inköpslistan räknas fram ur veckoplanen varje gång, så den visar alltid aktuell data. Vi lagrar alltså ingen dubblett. |
 
 ## Designmönster
 
 | Mönster | Var i koden | Varför |
 |---------|-------------|--------|
-| | | |
+| Factory | `RepositoryFactory` (`Services/RepositoryFactory.cs`) | Skapar repositories, tjänster och `CategoryLimitChecker`, och delar en enda `MongoContext` mellan dem. `Program.cs` behöver inte känna till MongoDB och kan inte skapa en felaktig anslutning. |
+| Builder | `RecipeBuilder` (`Services/RecipeBuilder.cs`) | Bygger ett recept steg för steg. Ett recept har många fält och ingredienser, och alla regler (namn, portioner, kategori, kock, mängd och enhet) kontrolleras på ett ställe. Används både av menyn och av `DatabaseSeeder`. |
+| Repository | `IRecipeRepository`, `ICategoryRepository`, `IMealPlanRepository` och deras Mongo-klasser | Skiljer lagring från regler. Services och menyer känner bara till interfacen, så databasen kan bytas utan att de ändras. |
+
+Mönster vi valt bort: **Observer.** Varningarna vid 80 % och 100 % kontrolleras med ett enkelt anrop i `PlanMeal` till `CategoryLimitChecker`. Det finns bara en lyssnare, och Observer hade lagt till prenumeranter och händelser som ingen behöver.
 
 Mönster ni valt bort: [ange vilka och varför]
 
@@ -433,9 +461,7 @@ AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och 
 |---------|-----------------------|---------------------|-------------------------------|
 | Claude (Oliver) | Förklaringar av MongoDB, user-secrets, Repository och Factory. Utkast till kod. Felsökning av byggfel och anslutningsfel. Planering och uppdelning av arbetet (BESLUT.md, Kanban). Utkast till README-text och testlogg. | `Data/MongoContext.cs`, `Data/MongoRecipeRepository.cs`, `Data/MongoMealPlanRepository.cs`, `Services/MealPlanService.cs`, `Services/IMealPlanRepository.cs`, `Models/CategoryWarning.cs`, `Program.cs`, `UI/MealPlanMenu.cs` (kontroll av recept), städning i `Services/RecipeBuilder.cs` och `UI/RecipeMenu.cs`, `BESLUT.md`, README (hans delar), `peer_review_log.md` | Testade varje del i programmet innan push (veckoplan, inköpslista, felmeddelanden). Upptäckte själv att varningen för okänt recept kom först efter datumet och flyttade kontroller i menyn. Testerna visade att 2026 har 53 veckor, så testet ändrades. Rättade fel när koden hamnde i fel fil (`IMealPlanService.cs`). |
 | Claude (Filippa) | Förklaring av stegen och av designmönstret Builder. Utkast till kod. Utkast till gränssnittsplanen (Mermaid) i README. Felsökning av byggfel och av anslutningen till Atlas. Genomgång av min kod mot SRP, DRY, KISS och YAGNI, med förslag på rättelser. Hjälp att formulera loggposter i `peer_review_log.md`. | `Services/RecipeBuilder.cs`, `Models/Chef.cs`, `UI/RecipeMenu.cs`, `Services/InMemoryRecipeRepository.cs` (exempelkocken), `Services/RecipeCalculator.cs`, README (gränssnittsplan), `peer_review_log.md` | Koden skrevs på egen hand, körde bygget och rättade felen som uppstod (t ex `interface` i stället för `int`, en felplacerad klammer, en saknad parentes och stavfel). Jag testade menyval 2, 3, 6, 7 och 8 mot databasen, felsökte anslutningen (connectionstring, databasanvändare) och tömde de gamla kockarna i Atlas. Jag bestämde själv vilka kodstädningsförslag jag tog in och gjorde varje rättelse som en egen commit.|
-| Daniella | | | |
-
-Om ni inte använt AI: skriv "Ingen AI användes".
+| Claude (Daniella) | Förklaringar av MongoDB Atlas, user-secrets och stegen. Hjälp med felsökning av byggfel samt utkast till kod| `Data/ConnectionStringProvider.cs`, `Services/RepositoryFactory.cs`, `Data/DatabaseSeeder.cs`, `Data/MongoCategoryRepository.cs`, `Services/ICategoryRepository.cs`, `Services/CategoryService.cs`, `Services/CategoryLimitChecker.cs`, `Models/Category.cs`, `UI/CategoryMenu.cs`, `Program.cs`, README | Skrev in, byggde och felsökte min kod själv, och gick igenom varje del så att jag kan förklara den. Rättade felen som uppstod: citattecken i ett felmeddelande, en felplacerad kodrad i kategorimenyn, ett felstavat klassnamn, ett omvänt villkor i seeden (som gjorde att en tom databas aldrig fylldes) och ett felaktigt villkor i varningskontrollen som hoppade över kategorier med gräns över 1. Anpassade varningstexterna efter beställningen (80 % och 100 %). |
 
 
 ## Tekniker
