@@ -1,32 +1,30 @@
 # Granskningsnotis (F4)
 
-**Grupp:**
-**Datum:**
+**Grupp: Drömtrion** 
+
+**Datum: 30 Nov 2026**
 
 ---
 
-Välj ett område i er egen kod som ni tycker är svagt. Skriv om det här, och länka från README.
-
 ## Vilket område?
 
-*Vilken fil, klass eller metod? Visa med en kort kodrad eller sökväg.*
+`Services/MealPlanService.cs` och `Services/CategoryLimitChecker.cs`. `MealPlanService` tar emot den konkreta klassen `CategoryLimitChecker` i sin konstruktor:
 
->
+```csharp
+public MealPlanService(IMealPlanRepository mealPlans, IRecipeRepository recipes, CategoryLimitChecker limitChecker)
+```
 
 ## Vad är svagt?
 
-*Vilken princip från kursen bryts? (SRP, DRY, KISS, namngivning, koppling, felhantering, eller något annat.)*
-
->
+Koppling. Alla andra beroenden i `MealPlanService` är interface (`IMealPlanRepository`, `IRecipeRepository`), men varningskontrollen är en konkret klass. `MealPlanService` är därför hårt kopplad till just den implementationen. Det går inte att byta ut kontrollen, och det går inte att testa `PlanMeal` utan att också köra den riktiga varningslogiken mot databasen. Det bryter mot idén att moduler ska bero på abstraktioner och inte på konkreta klasser, och projektet är i övrigt uppbyggt på det sättet.
 
 ## Vad skulle behöva ändras?
 
-*Konkret. Vad skulle ni göra, och i vilken ordning?*
-
->
+1. Skapa `ICategoryLimitChecker` med metoden `List<string> CheckWarnings(DateOnly date)`.
+2. Låt `CategoryLimitChecker` implementera interfacet.
+3. Ändra konstruktorn i `MealPlanService` så att den tar emot `ICategoryLimitChecker`.
+4. Ändra returtypen i `RepositoryFactory.CreateCategoryLimitChecker()` till `ICategoryLimitChecker`.
 
 ## Varför har ni inte ändrat det än?
 
-*Tidsbrist, risk för att bryta något, eller något annat? Eller: varför ändrade ni det ändå? Om ni redan har ändrat, beskriv hur.*
-
->
+Det fungerar och är testat som det är, och kraven i beställningen kräver inget interface här. Ändringen berör `MealPlanService.cs`, som Oliver äger enligt `BESLUT.md`, och den kräver en ändring i flera filer samtidigt. Det är en risk att göra så nära presentationen, eftersom en felplacerad ändring kan göra att projektet inte bygger för resten av gruppen. Vi har därför valt att dokumentera svagheten i stället. Nästa steg, med mer tid, är att göra ändringen i fyra små steg enligt ordningen ovan, med bygge efter varje steg, och att skriva ett test som använder en låtsasvariant av `ICategoryLimitChecker`.
