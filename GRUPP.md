@@ -3,7 +3,7 @@
 - **Gruppnamn:** Drömtrion
 - **Projekt:** Recept
 - **Databas:** MongoDB (Atlas). Vi körde fildatabas i Inlämning 1 och uppgiften kräver en annan typ. MongoDB på Atlas valdes framför MongoDB i Docker för att slippa installera Docker.
-- **Databastyp i Inlämning 1 (fil eller server, för varje person):** Oliver: SQLite (fildatabas), Daniella: och Filippa: SQLite (EF Core).
+- **Databastyp i Inlämning 1 (fil eller server, för varje person):** Oliver: SQLite (fildatabas), Daniella: SQLite (EF Core) och Filippa: SQLite (EF Core).
 - **Gränssnitt:** Konsol
 
 ## Medlemmar
@@ -29,8 +29,6 @@
 - **Inbjudan till `marcusjobb` bekräftad:** [ ] ja
 
 ## Gruppregler
-
-Skriv minst fem regler som ni faktiskt kommer att följa.
 
 1. Hur ofta ni syncar (datum/tid): Vi håller kontakten i Discord hela tiden och säger till när vi pushar eller ändrar något som de andra behöver veta om. Alla kör `git pull` innan de börjar jobba.
 2. Hur ni gör branch och merge (till exempel en branch per uppgift, och ingen push direkt på `main` utan att den andra läst): Vi jobbar direkt på `main` med små commits och pushar ofta. Varje fil har en ägare (se `BESLUT.md`), och man säger till ägaren innan man ändrar i någon annans fil. Vi kör `dotnet build` innan vi pushar och pushar aldrig kod som inte bygger. Ingen force-push.
