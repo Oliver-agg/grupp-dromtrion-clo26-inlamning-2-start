@@ -15,7 +15,7 @@
 | Namn | Roll i gruppen | Ansvar i koden (vilka klasser/delar) |
 | ---- | -------------- | ------------------------------------ |
 | Oliver | Ansvarar för databasen och veckoplanen | `MongoContext`, repositories, `MealPlanService` |
-| Daniella |                |                                      |
+| Daniella | Ansvarar för kategorier, veckogränser och uppstart| `ConnectionStringProvider`, `RepositoryFactory`, `DatabaseSeeder`, `Category`, `MongoCategoryRepository`, `CategoryService`, `CategoryLimitChecker`, `CategoryMenu`|
 | Filippa | Ansvarar för Recept och kockar | `RecipeBuilder`, `RecipeCalculator`, `Recipe`, `Chef`, `Ingredient`, `RecipeMenu` |
 
 ## Vem gjorde vad
@@ -23,7 +23,7 @@
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
 |------|------------------------|----------------|---------------------------------------------------|
 | Oliver | `Oliver-agg` | `MongoContext`, `MongoRecipeRepository`, `MongoMealPlanRepository`, `MealPlanService` (veckoplan, inköpslista) | README (beskrivning, upplägg, UML, refactoring 1, tekniker), `BESLUT.md`, `peer_review_log.md` (P5, T1–T6) |
-| Daniella | | | |
+| Daniella | `DaniellaRush`| `ConnectionStringProvider`, `RepositoryFactory`, `DatabaseSeeder`, `MongoCategoryRepository`, `CategoryService`, `CategoryLimitChecker`, `CategoryMenu`| README: fält och data, designmönster, en refactoring-post och min rad i AI-deklarationen. `GRANSKNINGSNOTIS.md`|
 | Filippa | `filippa-kolk` | `RecipeBuilder`, `RecipeCalculator`, kockval och `Chef` | README: gränssnittsplan, AI-deklaration, en refactoring-post. `peer_review_log.md`: ärenden och tester |
 
 ## Kanban
