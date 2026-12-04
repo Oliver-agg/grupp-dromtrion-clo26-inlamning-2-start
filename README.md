@@ -277,7 +277,7 @@ Programmet är uppdelat i lager, där varje lager bara pratar med lagret under v
 3. **Repositories** sparar och hämtar, utan regler. Varje del (recept, kategorier, veckoplan) har sitt eget interface, så att varje klass har ett ansvar (SRP).
 4. **`MongoContext`** är den enda klassen som vet hur man ansluter till MongoDB. Alla repositories delar på den, så att anslutning och numrering bara finns på ett ställe (DRY).
 
-`RepositoryFactory` (Factory) skapar allt som pratar med databasen, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. Eftersom services bara känner till interfacen skulle databasen kunna bytas ut utan att services eller menyer behöver ändras. `InMemoryRecipeRepository` är inte med, eftersom den bara används som källa för exempeldata.
+`RepositoryFactory` (Factory) skapar de objekt som behövs för databasåtkomst, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. `DatabaseSeeder` lägger in exempeldata när databasen är tom. Eftersom services använder interface i stället för att vara direkt beroende av konkreta repository-klasser blir koden mer flexibel.
 
 ## Refactoring-logg
 
@@ -511,8 +511,6 @@ Mönster vi valt bort: **Observer.** Varningarna vid 80 % och 100 % kontrolleras
 
 ## AI-deklaration
 
-AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och ändrat.
-
 | Verktyg | Vad användes det till | Vilka filer / delar | Vad ändrades efter granskning |
 |---------|-----------------------|---------------------|-------------------------------|
 | Claude (Oliver) | Förklaringar av MongoDB, user-secrets, Repository och Factory. Utkast till kod. Felsökning av byggfel och anslutningsfel. Planering och uppdelning av arbetet (BESLUT.md, Kanban). Utkast till README-text och testlogg. | `Data/MongoContext.cs`, `Data/MongoRecipeRepository.cs`, `Data/MongoMealPlanRepository.cs`, `Services/MealPlanService.cs`, `Services/IMealPlanRepository.cs`, `Models/CategoryWarning.cs`, `Program.cs`, `UI/MealPlanMenu.cs` (kontroll av recept), städning i `Services/RecipeBuilder.cs` och `UI/RecipeMenu.cs`, `BESLUT.md`, README (hans delar), `peer_review_log.md` | Testade varje del i programmet innan push (veckoplan, inköpslista, felmeddelanden). Upptäckte själv att varningen för okänt recept kom först efter datumet och flyttade kontroller i menyn. Testerna visade att 2026 har 53 veckor, så testet ändrades. Rättade fel när koden hamnde i fel fil (`IMealPlanService.cs`). |
@@ -525,5 +523,4 @@ AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och 
 - C# / .NET 10
 - MongoDB.Driver 3.14.1 – kopplingen till MongoDB
 - Microsoft.Extensions.Configuration.UserSecrets 11.0.0 – läser `DB_CONNECTION` från user-secrets
-- Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0 – läser `DB_CONNECTION` från en miljövariabel
 - MongoDB Atlas (M0) under utvecklingen
