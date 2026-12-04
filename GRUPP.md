@@ -26,7 +26,7 @@
 
 - **Verktyg:** GitHub Projects
 - **Länk:** https://github.com/users/Oliver-agg/projects/3
-- **Inbjudan till `marcusjobb` bekräftad:** [ ] ja
+- **Inbjudan till `marcusjobb` bekräftad:** [x] ja
 
 ## Gruppregler
 
@@ -39,5 +39,5 @@
 
 ## Kanban-status vid inlämning
 
-- Antal kort i Done:
-- Antal kort kvar i Backlog:
+- Antal kort i Done: 5
+- Antal kort kvar i Backlog: 7
