@@ -16,7 +16,4 @@ public class Recipe
 
     public string Note { get; set; } = ""; //Valfri anteckning
 
-    // Du behöver bygga ut detta mer.
-    // Beställningen kräver kategori, en valfri anteckning och vilken kock som skapat receptet.
-    // När ni lägger till fälten: uppdatera även UI/RecipeMenu.cs så att användaren kan fylla i dem.
 }
