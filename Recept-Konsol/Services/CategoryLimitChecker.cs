@@ -28,13 +28,14 @@ public class CategoryLimitChecker : ICategoryLimitChecker
     {
         var messages = new List<string>();
 
-        // Hitta rätt ISO vecka (måndag till söndag).
-        DateTime dateTime = date.ToDateTime(TimeOnly.MinValue);
-        int year = ISOWeek.GetYear(dateTime);
-        int week = ISOWeek.GetWeekOfYear(dateTime);
+        // Hämta veckans datum och ISO-nummer från den gemensamma beräkningen.
+        var range = WeekCalculator.GetWeekRange(date);
 
-        DateOnly monday = DateOnly.FromDateTime(ISOWeek.ToDateTime(year, week, DayOfWeek.Monday));
-        DateOnly sunday = monday.AddDays(6);
+        int year = range.Year;
+        int week = range.Week;
+
+        DateOnly monday = range.Monday;
+        DateOnly sunday = range.Sunday;
 
         // Hämta veckans planerade måltider.
         List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
