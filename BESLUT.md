@@ -33,7 +33,7 @@ Fungerar inte det, klistra in länkarna under ditt namn längst ner i den här f
 | `Models/PlannedMeal.cs`, `CategoryWarning.cs`, `ShoppingListItem.cs` | Oliver |
 | `Data/MongoContext.cs`, `MongoRecipeRepository.cs`, `MongoMealPlanRepository.cs` | Oliver |
 | `Data/MongoCategoryRepository.cs`, `DatabaseSeeder.cs`, `ConnectionStringProvider.cs` | Daniella |
-| `Services/IRecipeRepository.cs`, `IMealPlanRepository.cs`, `InMemoryRecipeRepository.cs` | Oliver |
+| `Services/IRecipeRepository.cs`, `IMealPlanRepository.cs`, | Oliver |
 | `Services/MealPlanService.cs` | Oliver (Daniella kopplar in varningarna, se beslut 9) |
 | `Services/ICategoryRepository.cs`, `CategoryService.cs`, `RepositoryFactory.cs` | Daniella |
 | `Services/CategoryLimitChecker.cs` (ny) | Daniella |
@@ -144,7 +144,6 @@ Alla skriver i samma fil: kör `git pull` direkt innan du skriver och pusha dire
 - https://raw.githubusercontent.com/Oliver-agg/grupp-dromtrion-clo26-inlamning-2-start/refs/heads/main/Recept-Konsol/UI/ConsoleInput.cs
 - https://raw.githubusercontent.com/Oliver-agg/grupp-dromtrion-clo26-inlamning-2-start/refs/heads/main/Recept-Konsol/Services/RecipeCalculator.cs
 - https://raw.githubusercontent.com/Oliver-agg/grupp-dromtrion-clo26-inlamning-2-start/refs/heads/main/Recept-Konsol/Services/IRecipeCalculator.cs
-- https://raw.githubusercontent.com/Oliver-agg/grupp-dromtrion-clo26-inlamning-2-start/refs/heads/main/Recept-Konsol/Services/InMemoryRecipeRepository.cs
 
 **Daniella**
 - https://raw.githubusercontent.com/Oliver-agg/grupp-dromtrion-clo26-inlamning-2-start/refs/heads/main/Recept-Konsol/Services/CategoryService.cs

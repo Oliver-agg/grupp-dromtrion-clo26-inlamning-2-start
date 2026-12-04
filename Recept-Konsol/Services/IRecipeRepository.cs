@@ -4,7 +4,7 @@ namespace Recept.Services;
 
 /// <summary>
 /// Kontraktet mellan gränssnittet och datalagret. Menyn känner bara till det här interfacet,
-// så att databasen kan bytas ut utan att menyn behöver ändras.
+/// så att databasen kan bytas ut utan att menyn behöver ändras.
 /// </summary>
 public interface IRecipeRepository
 {
