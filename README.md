@@ -32,8 +32,6 @@ Exempel på connectionstring:
 - Lokalt i Docker: `mongodb://localhost:27017`
 - Atlas: `mongodb+srv://<användare>:<lösenord>@<kluster>.mongodb.net/`
 
-Det går också att sätta `DB_CONNECTION` som miljövariabel.
-
 ### 3. Starta programmet
 
 ```bash
