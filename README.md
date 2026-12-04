@@ -193,8 +193,13 @@ classDiagram
         +Create() IRecipeRepository
         +CreateCategoryService() ICategoryService
         +CreateMealPlanRepository() IMealPlanRepository
-        +CreateCategoryLimitChecker() CategoryLimitChecker
+        +CreateCategoryLimitChecker() ICategoryLimitChecker
     }
+
+    class ICategoryLimitChecker {
+        <<interface>>
+        +CheckWarnings(date) List~string~
+}
 
     class IMealPlanService {
         <<interface>>
@@ -243,9 +248,10 @@ classDiagram
     IMealPlanService <|.. MealPlanService
     ICategoryService <|.. CategoryService
     IRecipeCalculator <|.. RecipeCalculator
+    ICategoryLimitChecker <|.. CategoryLimitChecker
     MealPlanService --> IMealPlanRepository
     MealPlanService --> IRecipeRepository
-    MealPlanService --> CategoryLimitChecker
+    MealPlanService --> ICategoryLimitChecker
     CategoryService --> ICategoryRepository
     CategoryService --> IRecipeRepository
     CategoryLimitChecker --> IMealPlanRepository
