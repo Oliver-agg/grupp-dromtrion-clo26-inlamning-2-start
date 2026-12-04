@@ -1,8 +1,8 @@
 # Granskningsnotis (F4)
 
-**Grupp: Drömtrion** 
+**Grupp:** Drömtrion
 
-**Datum: 30 nov 2026**
+**Datum:** 30 nov 2026
 
 ---
 
