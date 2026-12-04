@@ -9,11 +9,10 @@ public static class ConnectionStringProvider
     private const string ConnectionKey = "DB_CONNECTION";
 
     public static string GetConnectionString()
-    {   
+    {
         IConfiguration configuration = new ConfigurationBuilder()
-            .AddUserSecrets<RecipeConnectionMarker>(optional: true)
-            .AddEnvironmentVariables()
-            .Build();
+        .AddUserSecrets<RecipeConnectionMarker>(optional: true)
+        .Build();
 
         string? connectionString = configuration[ConnectionKey];
 
