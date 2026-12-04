@@ -1,5 +1,6 @@
 using System.Globalization;
 using Recept.Models;
+using Recept.Services;
 
 namespace Recept.Services;
 
@@ -11,9 +12,9 @@ public class MealPlanService : IMealPlanService
 {
     private readonly IMealPlanRepository _mealPlans;
     private readonly IRecipeRepository _recipes;
-    private readonly CategoryLimitChecker _limitChecker;
+    private readonly ICategoryLimitChecker _limitChecker;
 
-    public MealPlanService(IMealPlanRepository mealPlans, IRecipeRepository recipes, CategoryLimitChecker limitChecker)
+    public MealPlanService(IMealPlanRepository mealPlans, IRecipeRepository recipes, ICategoryLimitChecker limitChecker)
     {
         _mealPlans = mealPlans;
         _recipes = recipes;
@@ -35,8 +36,9 @@ public class MealPlanService : IMealPlanService
 
     public List<PlannedMeal> GetWeekPlan(int year, int weekNumber)
     {
-        (DateOnly monday, DateOnly sunday) = GetWeekRange(year, weekNumber);
-        return _mealPlans.GetPlannedMeals(monday, sunday);
+        var range = WeekCalculator.GetWeekRange(year, weekNumber);
+
+        return _mealPlans.GetPlannedMeals(range.Monday, range.Sunday);
     }
 
     // Räknar fram inköpslistan ur veckoplanen. Samma ingrediens med samma enhet
@@ -84,17 +86,5 @@ public class MealPlanService : IMealPlanService
         {
             existing.Amount += ingredient.Amount;
         }
-    }
-
-    // Räknar fram måndag och söndag för en vecka. ISOWeek räknar veckor som börjar på måndag.
-    private static (DateOnly Monday, DateOnly Sunday) GetWeekRange(int year, int weekNumber)
-    {
-        if (weekNumber < 1 || weekNumber > ISOWeek.GetWeeksInYear(year))
-        {
-            throw new ArgumentException($"År {year} har ingen vecka {weekNumber}.");
-        }
-
-        DateOnly monday = DateOnly.FromDateTime(ISOWeek.ToDateTime(year, weekNumber, DayOfWeek.Monday));
-        return (monday, monday.AddDays(6));
     }
 }

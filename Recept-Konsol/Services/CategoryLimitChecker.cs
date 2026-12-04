@@ -8,7 +8,7 @@ namespace Recept.Services;
 /// Kontrollerar veckogränser och hanterar varningar vid 80% och 100% 
 /// Sparar visade varningar så att de inte visas igen samma vecka.
 /// </summary>
-public class CategoryLimitChecker
+public class CategoryLimitChecker : ICategoryLimitChecker
 {
     private readonly ICategoryRepository _categories;
     private readonly IRecipeRepository _recipes;
