@@ -138,4 +138,4 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 - Antal ärenden totalt: 5
 - Antal lösta: 5
 - Antal accepterade (kvar, med motivering): 0
-- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång:
+- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Det tog väldigt lång tid att göra ai-prompten. Det var väldigt mycket småfel här o där och det blev väldigt krångligt att behöva hoppa fram och tillbaka mellan allting för att rätta felen. Hade det blivit en nästa gång så hade vi nog kört igång med prompten tidigare i projektet och fixat koden och markdown filerna omgående. 
