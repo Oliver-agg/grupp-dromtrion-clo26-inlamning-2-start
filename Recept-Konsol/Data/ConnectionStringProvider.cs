@@ -3,18 +3,16 @@
 namespace Recept.Data;
 
 // Hämtar connectionstringen så att den aldrig behöver stå i koden.
-// Den letar först i user-secrets och sedan bland miljövariabler,
-// så att läraren kan sätta sin egen sträng på sin dator.
+// Den letar först i user-secrets och sedan bland miljövariabler
 public static class ConnectionStringProvider
 {
     private const string ConnectionKey = "DB_CONNECTION";
 
     public static string GetConnectionString()
-    {   
+    {
         IConfiguration configuration = new ConfigurationBuilder()
-            .AddUserSecrets<RecipeConnectionMarker>(optional: true)
-            .AddEnvironmentVariables()
-            .Build();
+        .AddUserSecrets<RecipeConnectionMarker>(optional: true)
+        .Build();
 
         string? connectionString = configuration[ConnectionKey];
 

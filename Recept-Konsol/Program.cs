@@ -28,7 +28,7 @@ catch (InvalidOperationException ex)
 }
 
 // Exempeldata vid första start, om databasen är tom.
-DatabaseSeeder.SeedIfEmpty(repository, new InMemoryRecipeRepository());
+DatabaseSeeder.SeedIfEmpty(repository, categories);
 
 // Veckoplanen får sin lagring och recepten via konstruktorn.
 IMealPlanService mealPlan = new MealPlanService(

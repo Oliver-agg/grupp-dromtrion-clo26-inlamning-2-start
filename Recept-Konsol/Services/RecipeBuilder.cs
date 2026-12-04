@@ -3,7 +3,7 @@
 namespace Recept.Services;
 
 // Builder (designmönster): bygger ett recept steg för steg.
-// Ingredienser kontrolleras direkt när de läggs till, så attmenyn kan fråga om.
+// Ingredienser kontrolleras direkt när de läggs till, så att menyn kan fråga om.
 // Resten kontrolleras på ett ställe i Build(). Felaktiga värden ger en ArgumentException
 // med ett meddelande på svenska, som menyn visar istället för att programmet kraschar.
 public class RecipeBuilder

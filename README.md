@@ -32,8 +32,6 @@ Exempel på connectionstring:
 - Lokalt i Docker: `mongodb://localhost:27017`
 - Atlas: `mongodb+srv://<användare>:<lösenord>@<kluster>.mongodb.net/`
 
-Det går också att sätta `DB_CONNECTION` som miljövariabel.
-
 ### 3. Starta programmet
 
 ```bash
@@ -123,7 +121,7 @@ classDiagram
         +int Servings
         +List~Ingredient~ Ingredients
         +int CategoryId
-        +int ChefId
+        +int? ChefId
         +string Note
     }
     class Ingredient {
@@ -138,7 +136,7 @@ classDiagram
     class Category {
         +int Id
         +string Name
-        +int MaxPerWeek
+        +int? MaxPerWeek
     }
     class PlannedMeal {
         +int Id
@@ -195,8 +193,13 @@ classDiagram
         +Create() IRecipeRepository
         +CreateCategoryService() ICategoryService
         +CreateMealPlanRepository() IMealPlanRepository
-        +CreateCategoryLimitChecker() CategoryLimitChecker
+        +CreateCategoryLimitChecker() ICategoryLimitChecker
     }
+
+    class ICategoryLimitChecker {
+        <<interface>>
+        +CheckWarnings(date) List~string~
+}
 
     class IMealPlanService {
         <<interface>>
@@ -245,9 +248,10 @@ classDiagram
     IMealPlanService <|.. MealPlanService
     ICategoryService <|.. CategoryService
     IRecipeCalculator <|.. RecipeCalculator
+    ICategoryLimitChecker <|.. CategoryLimitChecker
     MealPlanService --> IMealPlanRepository
     MealPlanService --> IRecipeRepository
-    MealPlanService --> CategoryLimitChecker
+    MealPlanService --> ICategoryLimitChecker
     CategoryService --> ICategoryRepository
     CategoryService --> IRecipeRepository
     CategoryLimitChecker --> IMealPlanRepository
@@ -273,7 +277,7 @@ Programmet är uppdelat i lager, där varje lager bara pratar med lagret under v
 3. **Repositories** sparar och hämtar, utan regler. Varje del (recept, kategorier, veckoplan) har sitt eget interface, så att varje klass har ett ansvar (SRP).
 4. **`MongoContext`** är den enda klassen som vet hur man ansluter till MongoDB. Alla repositories delar på den, så att anslutning och numrering bara finns på ett ställe (DRY).
 
-`RepositoryFactory` (Factory) skapar allt som pratar med databasen, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. Eftersom services bara känner till interfacen skulle databasen kunna bytas ut utan att services eller menyer behöver ändras. 
+`RepositoryFactory` (Factory) skapar de objekt som behövs för databasåtkomst, så att `Program.cs` inte behöver känna till MongoDB. `RecipeBuilder` (Builder) bygger recept steg för steg och kontrollerar reglerna på ett ställe. `DatabaseSeeder` lägger in exempeldata när databasen är tom. Eftersom services använder interface i stället för att vara direkt beroende av konkreta repository-klasser blir koden mer flexibel.
 
 ## Refactoring-logg
 
@@ -403,23 +407,103 @@ private static int AskForChoice(string heading, string prompt, string noun, List
 
 - **Varför blev det bättre?** Loopen finns nu på ett enda ställe istället för två, så en ändring görs en gång. De två metoderna som anropas från `AddRecipe` är bara en rad var, och att lägga till ett nytt val (t ex att välja måltidstyp) kräver bara ett anrop till `AskForChoice`. Felmeddelandena byggs på ett ställe och blir likadana. Beteendet för användaren är oförändrat. 
 
-### 3. [...]
+### 3. Färre databasanrop i CategoryLimitChecker (effektivitet)
+
+- **Problem:** `CheckWarnings` hämtade varje planerad måltids recept (`GetRecipe`) en gång för varje kategori med gräns. Med k kategorier   med gräns och m måltider i veckan blev det k*m anrop i databasen varje gång en måltid planerades, trots att svaret för en måltid alltid är detsamma.
+
+- **Före:** 
+```csharp
+// Hämta veckans planerade måltider.
+List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+// Kontrollera alla kategorier som har en veckogräns.
+foreach (Category category in _categories.GetAll())
+{
+    if (category.MaxPerWeek is not int limit)
+    {
+        continue;
+    }
+
+    // Räkna hur många planerade recept som tillhör kategorin.
+    int count = plannedMeals.Count(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId == category.Id);
+
+    // ...
+}
+```
+
+- **Efter:**
+
+```csharp
+// Hämta veckans planerade måltider.
+List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+// Slår upp varje måltids kategori en gång, i stället för en gång per kategori.
+List<int> mealCategoryIds = plannedMeals
+    .Select(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId ?? -1)
+    .ToList();
+
+// Kontrollera alla kategorier som har en veckogräns.
+foreach (Category category in _categories.GetAll())
+{
+    if (category.MaxPerWeek is not int limit)
+    {
+        continue;
+    }
+
+    // Räkna hur många planerade recept som tillhör kategorin.
+    int count = mealCategoryIds.Count(id => id == category.Id);
+
+    // ...
+}
+```
+
+- **Varför det blev bättre?** Varje måltids recept hämtas nu en gång, oavsett hur många kategorier som har en gräns. Programmet svarar snabbare mot Atlas, och raden som räknar blir kortare och lättare att läsa. En måltid vars recept har tagits bort får kategori -1 och räknas till ingen kategori, precis som förut. Beteendet för användaren är oförändrat; samma varningar visas vid samma tillfällen. Commit `f0c36b1`
 
 ## Fält och data
 
-Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och ta bort resten, både ur koden och ur databasen. Motivera varje fält, oavsett om ni behåller eller tar bort det.
+Vi har gått igenom varje fält i datamodellen. Vi behåller det programmet behöver och har tagit bort resten, både ur koden och ur databasen. Det enda fältet som är en personuppgift är kockens förnamn. Vi sparar inga andra uppgifter om personer (dataminimering). 
+
+Ändamålet är att visa vem som skapat ett recept och då räcker det med ett förnamn. Fälten för kocken kom från beställarens gamla Excel-ark. Vi tog bort allt utom förnamn, både ur koden och ur databasen (de gamla kockarna i Atlas tömdes).
 
 | Entitet | Fält | Behålls / tas bort | Motivering |
 |---------|------|--------------------|------------|
-| | | | |
+| Recipe | Id | Behålls | Menyerna frågar efter receptets nummer. Numret räknas upp i databasen (beslut 2). |
+| Recipe | Name | Behålls | Receptet måste kunna kännas igen i listor och sökningar. Får inte vara tomt. |
+| Recipe | Servings | Behålls | Behövs för att räkna om mängderna till ett annat antal portioner. Minst 1. |
+| Recipe | Ingredients | Behålls | Receptets innehåll. Sparas inuti receptet, eftersom en ingrediens inte finns utan sitt recept. |
+| Recipe | CategoryId | Behålls | Krävs av beställningen. Behövs för veckogränsen per kategori. |
+| Recipe | ChefId | Behålls | Beställningen säger att programmet ska visa vem som skapat receptet. Kontrolleras i `RecipeBuilder`. |
+| Recipe | Note | Behålls (valfri) | Beställningen kräver en valfri anteckning. Tom text betyder ingen anteckning. |
+| Ingredient | Name | Behålls | Behövs för visning, sökning och för att summera inköpslistan. |
+| Ingredient | Amount | Behålls | Mängden räknas om vid andra portioner och summeras i inköpslistan. Måste vara större än 0. |
+| Ingredient | Unit | Behålls | Väljs ur en fast lista (dl, l, msk, tsk, krm, g, kg, st), så att inköpslistan kan summera samma ingrediens. |
+| Ingredient | Id | Läggs inte till | Ingrediensen ligger inuti receptdokumentet och hittas aldrig på egen hand. Ett eget id behövs bara i en relationsdatabas. |
+| Chef | Id | Behålls | Receptet pekar på kocken med ChefId. |
+| Chef | FirstName | Behålls | Beställningen säger att förnamn räcker. |
+| Chef | LastName | Tas bort | Beställningen säger att förnamn räcker. Ett efternamn tillsammans med förnamnet gör personen lättare att identifiera, och programmet behöver inte veta det. |
+| Chef | BirthDate | Tas bort | Programmet använder inte födelsedatum. Det är en personuppgift som kan identifiera en person, och det finns inget ändamål som kräver den (dataminimering). |
+| Chef | HairColor | Tas bort | Har ingen koppling till recept eller veckoplan. Uppgifter om utseende sparas inte utan ändamål. |
+| Chef | HeightCm | Tas bort | Har ingen koppling till något i programmet. En kroppsuppgift som inte behövs ska inte sparas. |
+| Chef | Religion | Tas bort | Religion är en känslig personuppgift (särskild kategori i GDPR) och har ingen koppling till recept. Den ska inte samlas in alls. |
+| Category | Id | Behålls | Receptets CategoryId och veckovarningarna pekar på kategorin. |
+| Category | Name | Behålls | Visas för användaren. Får inte vara tomt eller finnas två gånger. |
+| Category | MaxPerWeek | Behålls (valfri) | Gränsen per vecka. Tom betyder ingen gräns. |
+| PlannedMeal | Id | Behålls | Gör att en planerad måltid kan hittas och tas bort. |
+| PlannedMeal | Date | Behålls | Måltidens dag. Veckan räknas fram ur datumet (måndag till söndag), så ingen separat veckokolumn sparas. |
+| PlannedMeal | RecipeId | Behålls | Pekar på receptet. Vi kopierar inte receptets data, så ändringar i receptet syns i planen. |
+| CategoryWarning | Id | Behålls | Identifierar den sparade varningen. |
+| CategoryWarning | CategoryId, Year, Week, Level | Behålls | Så att samma varning (80 eller 100 %) inte visas igen samma vecka, inte ens efter omstart |
+| ShoppingListItem | Name, Amount, Unit | Sparas inte | Inköpslistan räknas fram ur veckoplanen varje gång, så den visar alltid aktuell data. Vi lagrar alltså ingen dubblett. |
 
 ## Designmönster
 
 | Mönster | Var i koden | Varför |
 |---------|-------------|--------|
-| | | |
+| Factory | `RepositoryFactory` (`Services/RepositoryFactory.cs`) | Skapar repositories, tjänster och `CategoryLimitChecker`, och delar en enda `MongoContext` mellan dem. `Program.cs` behöver inte känna till MongoDB och kan inte skapa en felaktig anslutning. |
+| Builder | `RecipeBuilder` (`Services/RecipeBuilder.cs`) | Bygger ett recept steg för steg. Ett recept har många fält och ingredienser, och alla regler (namn, portioner, kategori, kock, mängd och enhet) kontrolleras på ett ställe. Används både av menyn och av `DatabaseSeeder`. |
+| Repository | `IRecipeRepository`, `ICategoryRepository`, `IMealPlanRepository` och deras Mongo-klasser | Skiljer lagring från regler. Services och menyer känner bara till interfacen, så databasen kan bytas utan att de ändras. |
 
-Mönster ni valt bort: [ange vilka och varför]
+Mönster vi valt bort: **Observer.** Varningarna vid 80 % och 100 % kontrolleras med ett enkelt anrop i `PlanMeal` till `CategoryLimitChecker`. Det finns bara en lyssnare, och Observer hade lagt till prenumeranter och händelser som ingen behöver.
 
 ## Granskning
 
@@ -427,15 +511,11 @@ Mönster ni valt bort: [ange vilka och varför]
 
 ## AI-deklaration
 
-AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och ändrat.
-
 | Verktyg | Vad användes det till | Vilka filer / delar | Vad ändrades efter granskning |
 |---------|-----------------------|---------------------|-------------------------------|
 | Claude (Oliver) | Förklaringar av MongoDB, user-secrets, Repository och Factory. Utkast till kod. Felsökning av byggfel och anslutningsfel. Planering och uppdelning av arbetet (BESLUT.md, Kanban). Utkast till README-text och testlogg. | `Data/MongoContext.cs`, `Data/MongoRecipeRepository.cs`, `Data/MongoMealPlanRepository.cs`, `Services/MealPlanService.cs`, `Services/IMealPlanRepository.cs`, `Models/CategoryWarning.cs`, `Program.cs`, `UI/MealPlanMenu.cs` (kontroll av recept), städning i `Services/RecipeBuilder.cs` och `UI/RecipeMenu.cs`, `BESLUT.md`, README (hans delar), `peer_review_log.md` | Testade varje del i programmet innan push (veckoplan, inköpslista, felmeddelanden). Upptäckte själv att varningen för okänt recept kom först efter datumet och flyttade kontroller i menyn. Testerna visade att 2026 har 53 veckor, så testet ändrades. Rättade fel när koden hamnde i fel fil (`IMealPlanService.cs`). |
 | Claude (Filippa) | Förklaring av stegen och av designmönstret Builder. Utkast till kod. Utkast till gränssnittsplanen (Mermaid) i README. Felsökning av byggfel och av anslutningen till Atlas. Genomgång av min kod mot SRP, DRY, KISS och YAGNI, med förslag på rättelser. Hjälp att formulera loggposter i `peer_review_log.md`. | `Services/RecipeBuilder.cs`, `Models/Chef.cs`, `UI/RecipeMenu.cs`, `Services/InMemoryRecipeRepository.cs` (exempelkocken), `Services/RecipeCalculator.cs`, README (gränssnittsplan), `peer_review_log.md` | Koden skrevs på egen hand, körde bygget och rättade felen som uppstod (t ex `interface` i stället för `int`, en felplacerad klammer, en saknad parentes och stavfel). Jag testade menyval 2, 3, 6, 7 och 8 mot databasen, felsökte anslutningen (connectionstring, databasanvändare) och tömde de gamla kockarna i Atlas. Jag bestämde själv vilka kodstädningsförslag jag tog in och gjorde varje rättelse som en egen commit.|
-| Daniella | | | |
-
-Om ni inte använt AI: skriv "Ingen AI användes".
+| Claude (Daniella) | Förklaringar av MongoDB Atlas, user-secrets och stegen. Hjälp med felsökning av byggfel samt utkast till kod| `Data/ConnectionStringProvider.cs`, `Services/RepositoryFactory.cs`, `Data/DatabaseSeeder.cs`, `Data/MongoCategoryRepository.cs`, `Services/ICategoryRepository.cs`, `Services/CategoryService.cs`, `Services/CategoryLimitChecker.cs`, `Models/Category.cs`, `UI/CategoryMenu.cs`, `Program.cs`, README | Skrev in, byggde och felsökte min kod själv, och gick igenom varje del så att jag förstod den. Rättade felen som uppstod, exempelvis en felplacerad kodrad i kategorimenyn, något felstavat klassnamn, ett omvänt villkor i seeden (som gjorde att en tom databas aldrig fylldes). Anpassade varningstexterna efter beställningen (80 % och 100 %). Jag bestämde själv vad som skulle implementeras av eventuella AI-förslag och hur de skulle implementeras. |
 
 
 ## Tekniker
@@ -443,5 +523,4 @@ Om ni inte använt AI: skriv "Ingen AI användes".
 - C# / .NET 10
 - MongoDB.Driver 3.14.1 – kopplingen till MongoDB
 - Microsoft.Extensions.Configuration.UserSecrets 11.0.0 – läser `DB_CONNECTION` från user-secrets
-- Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0 – läser `DB_CONNECTION` från en miljövariabel
 - MongoDB Atlas (M0) under utvecklingen

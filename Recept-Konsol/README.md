@@ -1,10 +1,10 @@
 # Recept, konsol
 
-Konsolprogram. **Gränssnittet är färdigt.** Ni bygger det som ligger bakom: databas, repository och logik. Se avsnittet [Så är koden uppbyggd](#så-är-koden-uppbyggd).
+Ett färdigt konsolprogram för att hantera recept, ingredienser, kockar och kategorier samt planera veckans måltider och skapa inköpslistor. Programmet använder C# (.NET 10) och MongoDB.
 
 ## Så kör du
 
-1. Gör en `dotnet user-secrets init` och sätt `DB_CONNECTION` (se nedan).
+1. Sätt DB_CONNECTION med user-secrets (se nedan).
 2. Kör: `dotnet run --project Recept-Konsol`
 
 Vid första start skapar programmet databasen och seedar den, om den är tom.
@@ -14,7 +14,6 @@ Vid första start skapar programmet databasen och seedar den, om den är tom.
 Connectionstringen sparas i en secrets-fil på er dator. Den ligger aldrig i koden eller i repot.
 
 ```bash
-dotnet user-secrets init --project Recept-Konsol
 dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project Recept-Konsol
 ```
 
@@ -29,22 +28,43 @@ Ett hushåll sparar recept med ingredienser, planerar veckans måltider, får en
 ## Minsta menyval (måste finnas)
 
 ```
-1. Lista recept
-2. Lägg till recept (namn, portioner, ingredienser)
-3. Visa ett recept
-4. Ta bort recept
-5. Sök recept på ingrediens
-6. Lägg till kock
-0. Avsluta
+Lista recept
+Lägg till recept
+Visa ett recept
+Ta bort recept
+Sök recept på ingrediens
+Lägg till kock
+Lista kockar
+Visa recept för annat antal portioner
+Kategorier och gränser
+Veckoplan och inköpslista
+Avsluta
+```
+Under Kategorier och gränser kan användaren:
+```
+Lista kategorier
+Lägga till kategorier
+Ta bort kategorier
+Sätta en gräns per vecka
+```
+Under Veckoplan och inköpslista kan användaren:
+```
+Planera en måltid
+Visa veckoplan
+Visa inköpslista
 ```
 
 ## Minimal modell (måste byggas ut)
 
-- `Recept`: `Id`, `Namn`, `Portioner`
-- `Ingrediens`: `Namn`, `Mangd`, `Enhet`
-- `Kock`: `Id`, `Fornamn`, `Efternamn`, `Fodelsedatum`, `HairColor`, `HeightCm`, `Religion` (den som skapat receptet)
+Programmet använder följande modeller:
 
-Lägg till: kategorier, veckoplan, inköpslista, gräns per kategori, och det som beställaren vill ha.
+- Recipe: Id, Name, Servings, Ingredients, CategoryId, ChefId och Note.
+- Ingredient: Name, Amount och Unit.
+- Chef: Id och FirstName.
+- Category: Id, Name och MaxPerWeek.
+- PlannedMeal: Id, Date och RecipeId.
+- CategoryWarning: Id, CategoryId, Year, Week och Level.
+- Kockmodellen innehåller endast Id och FirstName eftersom förnamn räcker för programmets funktioner.
 
 ---
 
@@ -54,34 +74,26 @@ Programmet går att köra direkt, utan databas. Menyerna i `UI/` är färdiga oc
 
 | Mapp | Innehåll | Vad ni gör |
 |------|----------|------------|
-| `UI/` | Menyer och inmatning. Pratar bara med interface i `Services/`. | Lägger till fält i formulären när ni bygger ut modellerna. |
-| `Models/` | Minimala modeller, bara det som README:n kräver. | Bygger ut med fälten beställningen kräver, och tar bort de som inte behövs. |
-| `Services/` | Interface och klasser som menyn anropar. | Bygger allt som kastar `NotImplementedException`. |
-| `Data/` | Tom. | Er databaskoppling. |
+| `UI/` | Menyer, användarinmatning och utskrifter i konsolen. | Lägger till fält i formulären när ni bygger ut modellerna. |
+| `Models/` | Modeller för recept, ingredienser, kockar, kategorier och veckoplanering. | Bygger ut med fälten beställningen kräver, och tar bort de som inte behövs. |
+| `Services/` | Affärslogik, validering, beräkningar och tjänster som menyerna använder. | Bygger allt som kastar `NotImplementedException`. |
+| `Data/` | MongoDB-anslutning, databaskontext, repositories och seedning av exempeldata. | Databaskoppling. |
 
-### Vad fungerar redan?
+RepositoryFactory skapar de objekt som behövs för att koppla ihop programmet med databasen. MongoContext hanterar anslutningen till 
 
-- **Menyval 1–7** (recept och kockar) fungerar mot `InMemoryRecipeRepository`. Den är en låtsasdatabas: data ligger i listor och försvinner när programmet stängs.
-- **Kategorier, veckoplan och inköpslista** visar demodata från `CategoryService` och `MealPlanService`: hårdkodade listor som inte sparas. Allt som ändrar något (lägga till eller ta bort kategori, sätta gräns, planera måltid) kastar `NotImplementedException`, och då visas *"Inte implementerat ännu"*.
-- **Demodatan visar hur sidorna ska se ut** när ni är klara, men den är hårdkodad. Ersätt allt som är märkt `DEMO` med riktig logik.
-- **Två saker är fel med flit:** omräkning av portioner returnerar originalmängderna, och mängder visas som `2,50 dl` i stället för `2,5 dl` (önskemål 1). Båda rättas i `RecipeCalculator`.
+MongoDB och delas av repositories.
 
-Sök efter `Du behöver bygga ut detta mer` i koden för att hitta alla ställen ni ska bygga vidare på.
-
-### Byt låtsasdatabasen mot en riktig
-
-1. Skriv en klass, till exempel `MongoRecipeRepository` eller `EfRecipeRepository`, som implementerar `IRecipeRepository`.
-2. Låt den skapa databasen och seeda exempeldata vid första start, om den är tom.
-3. Byt raden `new InMemoryRecipeRepository()` i `Program.cs` mot er klass.
-4. Ta bort `InMemoryRecipeRepository.cs` när ni inte behöver den längre.
+DatabaseSeeder lägger in exempeldata när databasen är tom.
 
 Felaktig inmatning som upptäcks i era services: kasta `ArgumentException` med ett meddelande på svenska. Menyn visar meddelandet i stället för att krascha.
 
-### Svenska namn i README, engelska i koden
+### Svenska namn i dokumentationen, engelska i koden
 
-| README | Koden |
+| Dokumentation | Koden |
 |--------|-------|
-| `Recept` (`Namn`, `Portioner`) | `Recipe` (`Name`, `Servings`) |
-| `Ingrediens` (`Namn`, `Mangd`, `Enhet`) | `Ingredient` (`Name`, `Amount`, `Unit`) |
-| `Kock` (`Fornamn`, `Efternamn`, `Fodelsedatum`, `HairColor`, `HeightCm`, `Religion`) | `Chef` (`FirstName`, `LastName`, `BirthDate`, `HairColor`, `HeightCm`, `Religion`) |
-
+| `Recept` | `Recipe` (`Id`, `Name`, `Servings`, `Ingredients`, `CategoryId`, `ChefId`, `Note`) |
+| `Ingrediens` | `Ingredient` (`Name`, `Amount`, `Unit`) |
+| `Kock` | `Chef` (`Id`, `FirstName`) |
+| `Kategori` | `Category` (`Id`, `Name`, `MaxPerWeek`) |
+| `Planerad måltid` | `PlannedMeal` (`Id`, `Date`, `RecipeId`) |
+| `Kategorivarning` | `CategoryWarning` (`Id`, `CategoryId`, `Year`, `Week`, `Level`) |

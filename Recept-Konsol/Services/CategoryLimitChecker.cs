@@ -8,7 +8,7 @@ namespace Recept.Services;
 /// Kontrollerar veckogränser och hanterar varningar vid 80% och 100% 
 /// Sparar visade varningar så att de inte visas igen samma vecka.
 /// </summary>
-public class CategoryLimitChecker
+public class CategoryLimitChecker : ICategoryLimitChecker
 {
     private readonly ICategoryRepository _categories;
     private readonly IRecipeRepository _recipes;
@@ -28,17 +28,22 @@ public class CategoryLimitChecker
     {
         var messages = new List<string>();
 
-        // Hitta rätt ISO vecka (måndag till söndag).
-        DateTime dateTime = date.ToDateTime(TimeOnly.MinValue);
-        int year = ISOWeek.GetYear(dateTime);
-        int week = ISOWeek.GetWeekOfYear(dateTime);
+        // Hämta veckans datum och ISO-nummer från den gemensamma beräkningen.
+        var range = WeekCalculator.GetWeekRange(date);
 
-        DateOnly monday = DateOnly.FromDateTime(ISOWeek.ToDateTime(year, week, DayOfWeek.Monday));
+        int year = range.Year;
+        int week = range.Week;
 
-        DateOnly sunday = monday.AddDays(6);
+        DateOnly monday = range.Monday;
+        DateOnly sunday = range.Sunday;
 
         // Hämta veckans planerade måltider.
         List<PlannedMeal> plannedMeals = _mealPlans.GetPlannedMeals(monday, sunday);
+
+        // Slår upp varje måltids kategori en gång, istället för en gång per kategori.
+        List<int> mealCategoryIds = plannedMeals
+            .Select(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId ?? -1)
+            .ToList();
 
         // Kontrollera alla kategorier som har en veckogräns.
         foreach (Category category in _categories.GetAll())
@@ -49,7 +54,7 @@ public class CategoryLimitChecker
             }
 
             // Räkna hur många planerade recept som tillhör kategorin.
-            int count = plannedMeals.Count(meal => _recipes.GetRecipe(meal.RecipeId)?.CategoryId == category.Id);
+            int count = mealCategoryIds.Count(id => id == category.Id);
 
             // 100%: gränsen är nådd.
             if(count >= limit)
@@ -63,7 +68,7 @@ public class CategoryLimitChecker
                         Week = week,
                         Level = 100
                     });
-                    messages.Add($"{category.Name} har nått 100% av gränsen.");
+                    messages.Add($"{category.Name} har nått 100 % av gränsen.");
                 }
             }
 
@@ -81,7 +86,7 @@ public class CategoryLimitChecker
                         Week = week,
                         Level = 80
                     });
-                    messages.Add($"{category.Name} är på 80% av gränsen.");
+                    messages.Add($"{category.Name} är på 80 % av gränsen.");
                 }
             }
         }

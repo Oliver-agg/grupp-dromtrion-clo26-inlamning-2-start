@@ -11,7 +11,7 @@ public class RecipeCalculator : IRecipeCalculator
     private const int MaxDecimals = 2;
     private static readonly CultureInfo Swedish = CultureInfo.GetCultureInfo("sv-SE");
 
-    //2,5 dl för 4 portioner blir 1,25 fl för 2 portioner. Originalreceptet ändras inte,
+    //2,5 dl för 4 portioner blir 1,25 dl för 2 portioner. Originalreceptet ändras inte,
     //och mängderna avrundas inte här utan först när de visas (FormatAmount).
     public List<Ingredient> ScaleIngredients(Recipe recipe, int servings)
     {

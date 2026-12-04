@@ -24,6 +24,6 @@ public static class RepositoryFactory
     public static IMealPlanRepository CreateMealPlanRepository() =>
         new MongoMealPlanRepository(Context);
 
-    public static CategoryLimitChecker CreateCategoryLimitChecker() =>
+    public static ICategoryLimitChecker CreateCategoryLimitChecker() =>
         new CategoryLimitChecker(new MongoCategoryRepository(Context), Create(), CreateMealPlanRepository());
 }

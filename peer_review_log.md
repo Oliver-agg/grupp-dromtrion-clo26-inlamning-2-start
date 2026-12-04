@@ -130,10 +130,12 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 | T6 | 2026-11-28 | Oliver | Starta om och visa vecka 47 | Måltiderna finns kvar (sparas i Atlas) | OK |
 | T7 | 2026-11-28 | Filippa | Story 1: La till receptet "Pannkakor test" (kategori Efterrätt), kock Kim, 4 portioner, 2,5 dl vetemjöl och 6 dl mjölk). Kontrollerade i Atlas, startade om och visade receptet med val 3, och visade det för 2 portioner med val 8.| Receptet sparas i Atlas och finns kvar efter omstart. Visar "2,5 dl vetemjöl" för 4 portioner, "Kategori: Efterrätt" och "Kock: Kim", och "1,25 dl vetemjöl" för 2 portioner. Receptet är sedan testet borttaget. | OK |
 | T8 | 2026-11-28 | Filippa | Story 6: La till en ingrediens med mängden "abc", sedan mängden 0. Avslutade utan fler ingredienser och visade receptet. | "Skriv ett tal, till exempel 2,5" vid "abc" och "Mängden måste vara större än 0" vid 0. Ingen ingrediens sparas, och programmet kraschar inte. | OK |
+| T9 | 2026-12-04 | Daniella | Story 3: En veckogräns på 5 sattes för kategorin Efterrätt. Därefter planerades 3, 4 och 5 efterrätter under samma vecka | En varning visas vid 80 % och en vid 100 %. 80 %-varningen visas inte igen under samma vecka. | OK |
+| T10 | 2026-12-04 | Daniella | Story 4: Kategorin Grill skapades och två recept kopplades till den. Därefter togs kategorin bort. | Båda recepten finns kvar och har flyttats till kategorin Övrigt. | OK |
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 8
-- Antal lösta: 8
+- Antal ärenden totalt: 5
+- Antal lösta: 5
 - Antal accepterade (kvar, med motivering): 0
-- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång:
+- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Det tog väldigt lång tid att göra ai-prompten. Det var väldigt mycket småfel här o där och det blev väldigt krångligt att behöva hoppa fram och tillbaka mellan allting för att rätta felen. Hade det blivit en nästa gång så hade vi nog kört igång med prompten tidigare i projektet och fixat koden och markdown filerna omgående. 
