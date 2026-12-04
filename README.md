@@ -121,7 +121,7 @@ classDiagram
         +int Servings
         +List~Ingredient~ Ingredients
         +int CategoryId
-        +int ChefId
+        +int? ChefId
         +string Note
     }
     class Ingredient {
@@ -136,7 +136,7 @@ classDiagram
     class Category {
         +int Id
         +string Name
-        +int MaxPerWeek
+        +int? MaxPerWeek
     }
     class PlannedMeal {
         +int Id
