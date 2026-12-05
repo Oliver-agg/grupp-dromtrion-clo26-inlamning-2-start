@@ -10,10 +10,10 @@
 
 | Fält | Värde |
 |------|-------|
-| Granskad grupp (ni) | |
-| Granskare (grupp, personer) | |
-| Datum för granskningen | |
-| Granskaren har bjudits in som medarbetare (ja/nej) | |
+| Granskad grupp (ni) | Drömtrion |
+| Granskare (grupp, personer) | Marcus Medina (MM). Ingen annan grupp granskade, så läraren granskar i rollen som studerande. |
+| Datum för granskningen | 2026-12-05 |
+| Granskaren har bjudits in som medarbetare (ja/nej) | ja |
 | Granskningen klar och godkänd av den granskade gruppen (ja/nej, datum) | |
 
 **Regel:** en annan grupp måste granska det slutliga resultatet. Två grupper får inte granska varandra.
@@ -31,6 +31,12 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 | P3 | 2026-11-27 | krångel | Filippa | Med giltig sträng gav inloggningen "Unable to authenticate using sasl protocol mechanism SCRAM-SHA-1". Atlas godkände inte inloggningen. Orsaken är inte fastställd. | Inloggningen fungerar | löst | Skapade en ny databasanvändare i Atlas med ett enkelt lösenord (bara bokstäver och siffror) och satte om `DB_CONNECTION`. |
 | P4 | 2026-11-27 | krångel | Filippa | Programmet startade inte: "The connection string is not valid". Lösenordet saknades i strängen i user-secrets. | Programmet ansluter till databasen | löst | Satte om `DB_CONNECTION` med en komplett sträng (enkla citattecken i PowerShell). |
 | P5 | 2026-11-28 | bugg | Filippa | En felskriven connectionstring (P4) fick programmet att krascha i `MongoContext` i stället för att visa ett meddelande. | Ett meddelande på svenska, ingen krasch | löst | Oliver lade in en `try/catch` för `MongoConfigurationException` i `MongoContext` (commit 54916c5). |
+| P6 | 2026-12-05 | bugg | Granskare (MM) | Ta bort alla recept (val 4) och kategorin Middag (val 9 → 3). Avsluta och starta om. | Programmet startar, och seeden hoppar över eller anpassar sig | öppen | |
+| P7 | 2026-12-05 | quirk | Granskare (MM) | Planera 4 recept i Bakning vecka 51 utan gräns. Sätt gränsen 5 för Bakning. Planera sedan Soppa (Lunch) samma vecka. | Varningen gäller den kategori som planeras | öppen | |
+| P8 | 2026-12-05 | quirk | Granskare (MM) | Sätt `DB_CONNECTION` till `trasig`, eller till en lokal server som inte svarar. | Meddelandet passar alla MongoDB-servrar, även lokal Docker | öppen | |
+| P9 | 2026-12-05 | quirk | Granskare (MM) | Sätt en gräns på en kategori och lista kategorierna (val 9 → 1). | `Bakning (högst 5 per vecka)` | öppen | |
+| P10 | 2026-12-05 | krångel | Granskare (MM) | Läs `Recept-Konsol/README.md`, `Services/README.md` och mapparna `Models`, `Services`, `Data` och `UI`. | Inga rester från startmallen | öppen | |
+| P11 | 2026-12-05 | quirk | Granskare (MM) | Läs `ConnectionStringProvider.cs` och `Recept-Konsol.csproj`. | Kommentaren och paketen stämmer med koden | öppen | |
 
 **Typer:**
 - **Glitch:** något som bara händer ibland.
@@ -114,6 +120,86 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Verifierad av:** Oliver, `dotnet build` utan fel.
 - **Status:** löst
 
+### P6: Programmet kraschar vid start om Middag eller Lunch saknas
+
+- **Typ:** bugg
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Starta mot en tom MongoDB. Ta bort alla recept (val 4, svara j). Ta bort kategorin Middag (val 9 → 3). Avsluta och starta om.
+- **Förväntat:** Programmet startar. Antingen seedas inga recept, eller så hamnar de i en kategori som finns.
+- **Faktiskt:** Programmet kraschar innan menyn visas, och det går inte att starta igen förrän någon lägger tillbaka kategorin direkt i databasen.
+- **Fel-meddelande (om något):** `System.InvalidOperationException: Sequence contains no matching element` i `DatabaseSeeder.GetCategoryId` (`Data/DatabaseSeeder.cs` rad 47), anropad från `Program.cs` rad 31.
+- **Orsak (om ni vet den):** Seeden körs när det inte finns några recept, inte bara när databasen är helt tom. `First(...)` kastar när kategorin saknas, och anropet i `Program.cs` ligger utanför `try`.
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
+### P7: Varning för en annan kategori än den som planeras
+
+- **Typ:** quirk
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Planera receptet Bulle (Bakning) fyra gånger vecka 51 (14–17 dec 2026) utan gräns. Sätt gränsen 5 för Bakning. Planera Soppa (Lunch) 18 dec.
+- **Förväntat:** Ingen varning, eftersom Lunch inte har någon gräns.
+- **Faktiskt:** `! Bakning är på 80 % av gränsen.` visas när en lunch planeras.
+- **Orsak (om ni vet den):** `CheckWarnings` (`Services/CategoryLimitChecker.cs` rad 49) går igenom alla kategorier med gräns, inte bara den planerade måltidens kategori. Ni kan välja att behålla det, men skriv i så fall varför (status "accepterat").
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
+### P8: Felmeddelandena handlar bara om Atlas
+
+- **Typ:** quirk
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Sätt `DB_CONNECTION` till `trasig` och starta. Sätt den sedan till `mongodb://localhost:1` och starta.
+- **Förväntat:** Meddelanden som hjälper även den som kör MongoDB lokalt i Docker (som läraren gör).
+- **Faktiskt:** "Kontrollera att den börjar med mongodb+srv://" och "att din IP-adress finns i Atlas". En lokal sträng börjar med `mongodb://`, och det finns ingen Atlas.
+- **Orsak (om ni vet den):** Texterna i `Data/MongoContext.cs` rad 38–39 och 83–84 skrevs när ni bara körde mot Atlas.
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
+### P9: Mellanslag saknas i kategorilistan
+
+- **Typ:** quirk
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Sätt gränsen 5 för Bakning och lista kategorierna.
+- **Förväntat:** `5. Bakning (högst 5 per vecka)`
+- **Faktiskt:** `5. Bakning(högst 5 per vecka)`
+- **Orsak (om ni vet den):** `UI/CategoryMenu.cs` rad 32–33.
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
+### P10: Rester från startmallen
+
+- **Typ:** krångel
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Läs projektmappens filer.
+- **Förväntat:** Inga rester från mallen (punkt i `GATES.md`).
+- **Faktiskt:**
+  - `Recept-Konsol/README.md` säger "Programmet går att köra direkt, utan databas" och har kolumnen "Vad ni gör" med instruktioner till er. Ert program kräver en databas.
+  - `Services/README.md` nämner `InMemoryRecipeRepository` och `NotImplementedException`, som inte finns längre.
+  - `exempel_book.md`, `exempel_book_repository.md`, `exempel_mongo_context.md` och `exempel_konsol_meny.md` ligger kvar i `Models/`, `Services/`, `Data/` och `UI/`.
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
+### P11: Kommentar och paket om miljövariabler
+
+- **Typ:** quirk
+- **Hittad av:** Granskare (MM)
+- **Datum:** 2026-12-05
+- **Steg för att återskapa:** Läs `Data/ConnectionStringProvider.cs` och `Recept-Konsol.csproj`.
+- **Förväntat:** Kommentaren beskriver vad koden gör, och projektet har bara de paket som används.
+- **Faktiskt:** Kommentaren på rad 6 säger "och sedan bland miljövariabler", men koden läser bara user-secrets (ni tog bort miljövariablerna i commit `94d5e67`). Paketet `Microsoft.Extensions.Configuration.EnvironmentVariables` ligger kvar i `.csproj`.
+- **Åtgärd:**
+- **Verifierad av:**
+- **Status:** öppen
+
 ---
 
 ## Tester
@@ -132,10 +218,21 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 | T8 | 2026-11-28 | Filippa | Story 6: La till en ingrediens med mängden "abc", sedan mängden 0. Avslutade utan fler ingredienser och visade receptet. | "Skriv ett tal, till exempel 2,5" vid "abc" och "Mängden måste vara större än 0" vid 0. Ingen ingrediens sparas, och programmet kraschar inte. | OK |
 | T9 | 2026-12-04 | Daniella | Story 3: En veckogräns på 5 sattes för kategorin Efterrätt. Därefter planerades 3, 4 och 5 efterrätter under samma vecka | En varning visas vid 80 % och en vid 100 %. 80 %-varningen visas inte igen under samma vecka. | OK |
 | T10 | 2026-12-04 | Daniella | Story 4: Kategorin Grill skapades och två recept kopplades till den. Därefter togs kategorin bort. | Båda recepten finns kvar och har flyttats till kategorin Övrigt. | OK |
+| T11 | 2026-12-05 | Granskare (MM) | `dotnet build Projekt.slnx` på en annan dator | 0 fel, 0 varningar | OK |
+| T12 | 2026-12-05 | Granskare (MM) | Första start mot en tom MongoDB i Docker (`mongodb://localhost:…`) | Sex kategorier, kocken Kim och två recept seedas | OK |
+| T13 | 2026-12-05 | Granskare (MM) | Story 1: Pannkakor i Efterrätt, 4 portioner, visa för 2 portioner | "2,5 dl vetemjöl" och "1,25 dl vetemjöl" | OK |
+| T14 | 2026-12-05 | Granskare (MM) | Story 2: Pannkakor söndag 15 nov 2026, visa vecka 46 och 47 | Finns i vecka 46, inte i 47 | OK |
+| T15 | 2026-12-05 | Granskare (MM) | Story 3: Efterrätt med gränsen 5, planera 4, 5 och 6 gånger. Starta om och planera en till | 80 % vid 4, 100 % vid 5, ingen ny varning efter det, inte heller efter omstart | OK |
+| T16 | 2026-12-05 | Granskare (MM) | Story 4: kategorin Grill med två recept, ta bort Grill. Försök ta bort Övrigt, lägga till tomt namn och "efterrätt" | Recepten i Övrigt. Övrigt kan inte tas bort. Meddelanden vid tomt namn och dubblett | OK |
+| T17 | 2026-12-05 | Granskare (MM) | Story 5: ta bort recept, svara "n", sedan "x" och "j" | "Inget togs bort", "Svara j eller n", sedan borttaget | OK |
+| T18 | 2026-12-05 | Granskare (MM) | Story 6: mängd "abc", 0 och enheten "kopp" | Tre meddelanden, ingen krasch, bara giltiga ingredienser sparas | OK |
+| T19 | 2026-12-05 | Granskare (MM) | Okänt datum 2026-02-30, vecka 53 år 2025, sjätte kocken, sök på `.*` | Meddelanden, ingen krasch. `.*` söks som vanlig text | OK |
+| T20 | 2026-12-05 | Granskare (MM) | Inköpslista vecka 47 med Pannkakor sex gånger | Mjölk och vetemjöl summerade på en rad var (36 dl, 15 dl) | OK |
+| T21 | 2026-12-05 | Granskare (MM) | Seeden efter att alla recept och kategorin Middag tagits bort | Programmet startar | Fel, se P6 |
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 5
+- Antal ärenden totalt: 11 (P6–P11 från granskningen 2026-12-05)
 - Antal lösta: 5
 - Antal accepterade (kvar, med motivering): 0
 - Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Det tog väldigt lång tid att göra ai-prompten. Det var väldigt mycket småfel här o där och det blev väldigt krångligt att behöva hoppa fram och tillbaka mellan allting för att rätta felen. Hade det blivit en nästa gång så hade vi nog kört igång med prompten tidigare i projektet och fixat koden och markdown filerna omgående. 
