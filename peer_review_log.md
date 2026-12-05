@@ -130,9 +130,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Faktiskt:** Programmet kraschar innan menyn visas, och det går inte att starta igen förrän någon lägger tillbaka kategorin direkt i databasen.
 - **Fel-meddelande (om något):** `System.InvalidOperationException: Sequence contains no matching element` i `DatabaseSeeder.GetCategoryId` (`Data/DatabaseSeeder.cs` rad 47), anropad från `Program.cs` rad 31.
 - **Orsak (om ni vet den):** Seeden körs när det inte finns några recept, inte bara när databasen är helt tom. `First(...)` kastar när kategorin saknas, och anropet i `Program.cs` ligger utanför `try`.
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
+- **Åtgärd:** Seeden körs bara vid första start, när det varken finns kockar eller recept. Saknas en kategori läggs receptet i "Övrigt" i stället för att `First` kraschar. Anropet i `Program.cs` ligger nu inne i `try`.
+- **Verifierad av:** Oliver, mot en tom testdatabas. Tog bort alla recept och Middag, startade om, och programmet startade.
+- **Status:** Löst
 
 ### P7: Varning för en annan kategori än den som planeras
 
@@ -184,9 +184,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
   - `Recept-Konsol/README.md` säger "Programmet går att köra direkt, utan databas" och har kolumnen "Vad ni gör" med instruktioner till er. Ert program kräver en databas.
   - `Services/README.md` nämner `InMemoryRecipeRepository` och `NotImplementedException`, som inte finns längre.
   - `exempel_book.md`, `exempel_book_repository.md`, `exempel_mongo_context.md` och `exempel_konsol_meny.md` ligger kvar i `Models/`, `Services/`, `Data/` och `UI/`.
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
+- **Åtgärd:** Tog bort de fyra `exempel_*.md` och mallens README i `Data/`, `Models/`, `Services/` och `UI/`. Skrev om `Recept-Konsol/README.md` så att den beskriver vårt program.
+- **Verifierad av:** Oliver
+- **Status:** löst
 
 ### P11: Kommentar och paket om miljövariabler
 

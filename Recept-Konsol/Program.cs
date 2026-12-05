@@ -20,6 +20,9 @@ try
 {
     repository = RepositoryFactory.Create();
     categories = RepositoryFactory.CreateCategoryService();
+
+    // Exempeldata vid första start, om databasen är tom.
+    DatabaseSeeder.SeedIfEmpty(repository, categories);
 }
 catch (InvalidOperationException ex)
 {
