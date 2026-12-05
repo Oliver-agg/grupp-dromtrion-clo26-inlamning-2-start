@@ -31,11 +31,11 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 | P3 | 2026-11-27 | krångel | Filippa | Med giltig sträng gav inloggningen "Unable to authenticate using sasl protocol mechanism SCRAM-SHA-1". Atlas godkände inte inloggningen. Orsaken är inte fastställd. | Inloggningen fungerar | löst | Skapade en ny databasanvändare i Atlas med ett enkelt lösenord (bara bokstäver och siffror) och satte om `DB_CONNECTION`. |
 | P4 | 2026-11-27 | krångel | Filippa | Programmet startade inte: "The connection string is not valid". Lösenordet saknades i strängen i user-secrets. | Programmet ansluter till databasen | löst | Satte om `DB_CONNECTION` med en komplett sträng (enkla citattecken i PowerShell). |
 | P5 | 2026-11-28 | bugg | Filippa | En felskriven connectionstring (P4) fick programmet att krascha i `MongoContext` i stället för att visa ett meddelande. | Ett meddelande på svenska, ingen krasch | löst | Oliver lade in en `try/catch` för `MongoConfigurationException` i `MongoContext` (commit 54916c5). |
-| P6 | 2026-12-05 | bugg | Granskare (MM) | Ta bort alla recept (val 4) och kategorin Middag (val 9 → 3). Avsluta och starta om. | Programmet startar, och seeden hoppar över eller anpassar sig | öppen | |
+| P6 | 2026-12-05 | bugg | Granskare (MM) | Ta bort alla recept (val 4) och kategorin Middag (val 9 → 3). Avsluta och starta om. | Programmet startar, och seeden hoppar över eller anpassar sig | löst | |
 | P7 | 2026-12-05 | quirk | Granskare (MM) | Planera 4 recept i Bakning vecka 51 utan gräns. Sätt gränsen 5 för Bakning. Planera sedan Soppa (Lunch) samma vecka. | Varningen gäller den kategori som planeras | öppen | |
 | P8 | 2026-12-05 | quirk | Granskare (MM) | Sätt `DB_CONNECTION` till `trasig`, eller till en lokal server som inte svarar. | Meddelandet passar alla MongoDB-servrar, även lokal Docker | öppen | |
 | P9 | 2026-12-05 | quirk | Granskare (MM) | Sätt en gräns på en kategori och lista kategorierna (val 9 → 1). | `Bakning (högst 5 per vecka)` | öppen | |
-| P10 | 2026-12-05 | krångel | Granskare (MM) | Läs `Recept-Konsol/README.md`, `Services/README.md` och mapparna `Models`, `Services`, `Data` och `UI`. | Inga rester från startmallen | öppen | |
+| P10 | 2026-12-05 | krångel | Granskare (MM) | Läs `Recept-Konsol/README.md`, `Services/README.md` och mapparna `Models`, `Services`, `Data` och `UI`. | Inga rester från startmallen | löst | |
 | P11 | 2026-12-05 | quirk | Granskare (MM) | Läs `ConnectionStringProvider.cs` och `Recept-Konsol.csproj`. | Kommentaren och paketen stämmer med koden | öppen | |
 
 **Typer:**
@@ -232,7 +232,7 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 11 (P6–P11 från granskningen 2026-12-05)
-- Antal lösta: 5
+- Antal ärenden totalt: 11 (P1–P5 från vår egen testning, P6–P11 från granskningen 2026-12-05)
+- Antal lösta: 7
 - Antal accepterade (kvar, med motivering): 0
 - Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Det tog väldigt lång tid att göra ai-prompten. Det var väldigt mycket småfel här o där och det blev väldigt krångligt att behöva hoppa fram och tillbaka mellan allting för att rätta felen. Hade det blivit en nästa gång så hade vi nog kört igång med prompten tidigare i projektet och fixat koden och markdown filerna omgående. 

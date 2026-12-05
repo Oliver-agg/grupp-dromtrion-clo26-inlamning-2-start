@@ -1,7 +1,7 @@
 # Peer review
 
 **Reviewed by:** Marcus Medina (MM), som granskare i stället för en annan grupp
-**Approved by:**
+**Approved by:** Dromtrion
 **Granskad grupp:** Drömtrion
 
 Jag byggde och körde projektet på en annan dator mot en tom MongoDB i Docker, och gick igenom alla sex stories. Allt jag hittade står i `peer_review_log.md` (P6–P11 och testerna T11–T21).
