@@ -11,21 +11,21 @@ Vid första start skapar programmet databasen och seedar den, om den är tom.
 
 ## Connectionstring (user-secrets)
 
-Connectionstringen sparas i en secrets-fil på er dator. Den ligger aldrig i koden eller i repot.
+Connectionstringen sparas i en secrets-fil på din dator. Den ligger aldrig i koden eller i repot.
 
 ```bash
-dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project Recept-Konsol
+dotnet user-secrets set "DB_CONNECTION" "<din connectionstring>" --project Recept-Konsol
 ```
 
 Kontrollera med `dotnet user-secrets list --project Recept-Konsol`. Kommandot visar värdet, så dela inte skärmbilden.
-Läraren kör er kod mot sin egen Docker-server och sätter connectionstringen själv. Er kod måste därför bygga och seeda hela databasen vid första start.
+Programmet fungerar mot både MongoDB Atlas och en lokal MongoDB, till exempel i Docker. Det bygger och seedar hela databasen själv vid första start.
 
 ---
 
 
 Ett hushåll sparar recept med ingredienser, planerar veckans måltider, får en inköpslista och får varning när en kategori används för ofta. Beställningen finns i uppgiftsdokumentet `bestallning_recept.md`.
 
-## Minsta menyval (måste finnas)
+## Menyval
 
 ```
 Lista recept
@@ -54,7 +54,7 @@ Visa veckoplan
 Visa inköpslista
 ```
 
-## Minimal modell (måste byggas ut)
+## Modeller
 
 Programmet använder följande modeller:
 
@@ -70,22 +70,20 @@ Programmet använder följande modeller:
 
 ## Så är koden uppbyggd
 
-Programmet går att köra direkt, utan databas. Menyerna i `UI/` är färdiga och ska inte behöva ändras, förutom där en kommentar säger det.
+Programmet kräver en MongoDB-databas. Anslutningen läses från user-secrets (se ovan).
 
-| Mapp | Innehåll | Vad ni gör |
-|------|----------|------------|
-| `UI/` | Menyer, användarinmatning och utskrifter i konsolen. | Lägger till fält i formulären när ni bygger ut modellerna. |
-| `Models/` | Modeller för recept, ingredienser, kockar, kategorier och veckoplanering. | Bygger ut med fälten beställningen kräver, och tar bort de som inte behövs. |
-| `Services/` | Affärslogik, validering, beräkningar och tjänster som menyerna använder. | Bygger allt som kastar `NotImplementedException`. |
-| `Data/` | MongoDB-anslutning, databaskontext, repositories och seedning av exempeldata. | Databaskoppling. |
+| Mapp | Innehåll |
+|------|----------|
+| `UI/` | Menyer, användarinmatning och utskrifter i konsolen. |
+| `Models/` | Modeller för recept, ingredienser, kockar, kategorier och veckoplanering. |
+| `Services/` | Affärslogik, validering, beräkningar och tjänster som menyerna använder. |
+| `Data/` | MongoDB-anslutning, repositories och seedning av exempeldata. |
 
-RepositoryFactory skapar de objekt som behövs för att koppla ihop programmet med databasen. MongoContext hanterar anslutningen till 
+`RepositoryFactory` skapar de objekt som behövs för att koppla ihop programmet med databasen. `MongoContext` hanterar anslutningen till MongoDB och delas av alla repositories.
 
-MongoDB och delas av repositories.
+`DatabaseSeeder` lägger in exempeldata vid första start, när databasen är tom.
 
-DatabaseSeeder lägger in exempeldata när databasen är tom.
-
-Felaktig inmatning som upptäcks i era services: kasta `ArgumentException` med ett meddelande på svenska. Menyn visar meddelandet i stället för att krascha.
+Felaktig inmatning som upptäcks i våra services ger en `ArgumentException` med ett meddelande på svenska. Menyn visar meddelandet i stället för att programmet kraschar.
 
 ### Svenska namn i dokumentationen, engelska i koden
 
