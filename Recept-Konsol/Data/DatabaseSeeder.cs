@@ -6,18 +6,17 @@ namespace Recept.Data;
 public static class DatabaseSeeder
 {
     // Fyller en tom databas med en kock och två exempelrecept.
+    // Det görs bara vid första start, när det varken finns kockar eller recept.
+    // Har användaren själv tagit bort alla recept ska de inte komma tillbaka.
     public static void SeedIfEmpty(IRecipeRepository repository, ICategoryService categories)
     {
-        if (repository.GetAllChefs().Count == 0)
-        {
-            repository.AddChef(new Chef { FirstName = "Kim" });
-        }
-
-        if (repository.GetAllRecipes().Count > 0)
+        bool isFirstStart = repository.GetAllChefs().Count == 0 && repository.GetAllRecipes().Count == 0;
+        if (!isFirstStart)
         {
             return;
         }
 
+        repository.AddChef(new Chef { FirstName = "Kim" });
         int chefId = repository.GetAllChefs()[0].Id;
 
         repository.AddRecipe(new RecipeBuilder()
@@ -42,11 +41,15 @@ public static class DatabaseSeeder
             .Build());
     }
 
-        // Slår upp kategorins id på namn, så att seeden inte beror på i vilken ordning kategorierna lades in.
-        private static int GetCategoryId(ICategoryService categories, string name) => 
-            categories.GetAll().First(c => c.Name == name).Id;
-    
-
+    // Slår upp kategorins id på namn. Finns den inte hamnar receptet i "Övrigt",
+    // som aldrig kan tas bort, så att seeden inte kan krascha programmet.
+    private static int GetCategoryId(ICategoryService categories, string name)
+    {
+        List<Category> all = categories.GetAll();
+        Category category = all.FirstOrDefault(c => c.Name == name)
+            ?? all.First(c => c.Name == "Övrigt");
+        return category.Id;
+    }
 
     public static void SeedCategoriesIfEmpty(ICategoryRepository repository)
     {
@@ -55,7 +58,7 @@ public static class DatabaseSeeder
             return;
         }
 
-        foreach(string name in new[] { "Frukost", "Lunch", "Middag", "Efterrätt", "Bakning", "Övrigt"})
+        foreach (string name in new[] { "Frukost", "Lunch", "Middag", "Efterrätt", "Bakning", "Övrigt" })
         {
             repository.Add(new Category { Name = name });
         }
