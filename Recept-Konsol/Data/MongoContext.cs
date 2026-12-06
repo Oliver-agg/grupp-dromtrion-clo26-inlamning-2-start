@@ -35,8 +35,8 @@ public class MongoContext
         catch (MongoConfigurationException ex)
         {
             throw new InvalidOperationException(
-                "Connectionstringen i DB_CONNECTION är felskriven. Kontrollera att den börjar med " +
-                "mongodb+srv:// och att lösenordet finns med.", ex);
+             "Connectionstringen i DB_CONNECTION är felskriven. Kontrollera att den börjar med " +
+                "mongodb:// eller mongodb+srv://.", ex);
         }
 
         // Ge upp efter 5 sekunder i stället för standardens 30, så att programmet inte verkar hänga sig.
@@ -80,8 +80,8 @@ public class MongoContext
         catch (Exception ex) when (ex is TimeoutException or MongoException)
         {
             throw new InvalidOperationException(
-                "Kunde inte ansluta till databasen. Kontrollera internetanslutningen, " +
-                "att din IP-adress finns i Atlas och att DB_CONNECTION är rätt.", ex);
+                "Kunde inte ansluta till databasen. Kontrollera att databasservern är igång och går att nå, " +
+                "och att DB_CONNECTION är rätt. Använder du Atlas: kontrollera också att din IP-adress är godkänd där.", ex);
         }
     }
 }

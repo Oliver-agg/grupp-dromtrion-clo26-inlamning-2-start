@@ -3,7 +3,7 @@
 namespace Recept.Data;
 
 // Hämtar connectionstringen så att den aldrig behöver stå i koden.
-// Den letar först i user-secrets och sedan bland miljövariabler
+// Den läses från user-secrets, under nyckeln DB_CONNECTION.
 public static class ConnectionStringProvider
 {
     private const string ConnectionKey = "DB_CONNECTION";

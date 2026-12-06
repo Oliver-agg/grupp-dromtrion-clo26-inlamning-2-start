@@ -1,4 +1,4 @@
-using Recept.Models;
+ using Recept.Models;
 using Recept.Services;
 
 namespace Recept.UI;
@@ -29,7 +29,7 @@ public class CategoryMenu
     {
         foreach (Category category in _categories.GetAll())
         {
-            string limit = category.MaxPerWeek is int max ? $"(högst {max} per vecka)" : "";
+            string limit = category.MaxPerWeek is int max ? $" (högst {max} per vecka)" : "";
             Console.WriteLine($"{category.Id}. {category.Name}{limit}");
         }
     }

@@ -32,11 +32,11 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 | P4 | 2026-11-27 | krångel | Filippa | Programmet startade inte: "The connection string is not valid". Lösenordet saknades i strängen i user-secrets. | Programmet ansluter till databasen | löst | Satte om `DB_CONNECTION` med en komplett sträng (enkla citattecken i PowerShell). |
 | P5 | 2026-11-28 | bugg | Filippa | En felskriven connectionstring (P4) fick programmet att krascha i `MongoContext` i stället för att visa ett meddelande. | Ett meddelande på svenska, ingen krasch | löst | Oliver lade in en `try/catch` för `MongoConfigurationException` i `MongoContext` (commit 54916c5). |
 | P6 | 2026-12-05 | bugg | Granskare (MM) | Ta bort alla recept (val 4) och kategorin Middag (val 9 → 3). Avsluta och starta om. | Programmet startar, och seeden hoppar över eller anpassar sig | löst | |
-| P7 | 2026-12-05 | quirk | Granskare (MM) | Planera 4 recept i Bakning vecka 51 utan gräns. Sätt gränsen 5 för Bakning. Planera sedan Soppa (Lunch) samma vecka. | Varningen gäller den kategori som planeras | öppen | |
-| P8 | 2026-12-05 | quirk | Granskare (MM) | Sätt `DB_CONNECTION` till `trasig`, eller till en lokal server som inte svarar. | Meddelandet passar alla MongoDB-servrar, även lokal Docker | öppen | |
-| P9 | 2026-12-05 | quirk | Granskare (MM) | Sätt en gräns på en kategori och lista kategorierna (val 9 → 1). | `Bakning (högst 5 per vecka)` | öppen | |
+| P7 | 2026-12-05 | quirk | Granskare (MM) | Planera 4 recept i Bakning vecka 51 utan gräns. Sätt gränsen 5 för Bakning. Planera sedan Soppa (Lunch) samma vecka. | Varningen gäller den kategori som planeras | accepterad | |
+| P8 | 2026-12-05 | quirk | Granskare (MM) | Sätt `DB_CONNECTION` till `trasig`, eller till en lokal server som inte svarar. | Meddelandet passar alla MongoDB-servrar, även lokal Docker | löst | |
+| P9 | 2026-12-05 | quirk | Granskare (MM) | Sätt en gräns på en kategori och lista kategorierna (val 9 → 1). | `Bakning (högst 5 per vecka)` | löst | |
 | P10 | 2026-12-05 | krångel | Granskare (MM) | Läs `Recept-Konsol/README.md`, `Services/README.md` och mapparna `Models`, `Services`, `Data` och `UI`. | Inga rester från startmallen | löst | |
-| P11 | 2026-12-05 | quirk | Granskare (MM) | Läs `ConnectionStringProvider.cs` och `Recept-Konsol.csproj`. | Kommentaren och paketen stämmer med koden | öppen | |
+| P11 | 2026-12-05 | quirk | Granskare (MM) | Läs `ConnectionStringProvider.cs` och `Recept-Konsol.csproj`. | Kommentaren och paketen stämmer med koden | löst | |
 
 **Typer:**
 - **Glitch:** något som bara händer ibland.
@@ -143,9 +143,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Förväntat:** Ingen varning, eftersom Lunch inte har någon gräns.
 - **Faktiskt:** `! Bakning är på 80 % av gränsen.` visas när en lunch planeras.
 - **Orsak (om ni vet den):** `CheckWarnings` (`Services/CategoryLimitChecker.cs` rad 49) går igenom alla kategorier med gräns, inte bara den planerade måltidens kategori. Ni kan välja att behålla det, men skriv i så fall varför (status "accepterat").
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
+- **Åtgärd:** Vi behåller beteendet. Alla kategorier med gräns kontrolleras, så att ingen varning missas när en gräns sätts i efterhand. Varningen visas bara en gång per kategori och vecka.
+- **Verifierad av:** Oliver
+- **Status:** accepterat
 
 ### P8: Felmeddelandena handlar bara om Atlas
 
@@ -156,9 +156,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Förväntat:** Meddelanden som hjälper även den som kör MongoDB lokalt i Docker (som läraren gör).
 - **Faktiskt:** "Kontrollera att den börjar med mongodb+srv://" och "att din IP-adress finns i Atlas". En lokal sträng börjar med `mongodb://`, och det finns ingen Atlas.
 - **Orsak (om ni vet den):** Texterna i `Data/MongoContext.cs` rad 38–39 och 83–84 skrevs när ni bara körde mot Atlas.
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
+- **Åtgärd:** Felmeddelandena i `MongoContext` gäller nu alla MongoDB-servrar: `mongodb://` eller `mongodb+srv://`, och servern ska vara igång. Atlas nämns bara som extra tips.
+- **Verifierad av:** Oliver
+- **Status:** löst
 
 ### P9: Mellanslag saknas i kategorilistan
 
@@ -169,9 +169,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Förväntat:** `5. Bakning (högst 5 per vecka)`
 - **Faktiskt:** `5. Bakning(högst 5 per vecka)`
 - **Orsak (om ni vet den):** `UI/CategoryMenu.cs` rad 32–33.
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
+- **Åtgärd:** Lade till mellanslaget i `CategoryMenu`, så att det står "Efterrätt (högst 5 per vecka)".
+- **Verifierad av:** Oliver
+- **Status:** löst
 
 ### P10: Rester från startmallen
 
@@ -196,10 +196,9 @@ Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort
 - **Steg för att återskapa:** Läs `Data/ConnectionStringProvider.cs` och `Recept-Konsol.csproj`.
 - **Förväntat:** Kommentaren beskriver vad koden gör, och projektet har bara de paket som används.
 - **Faktiskt:** Kommentaren på rad 6 säger "och sedan bland miljövariabler", men koden läser bara user-secrets (ni tog bort miljövariablerna i commit `94d5e67`). Paketet `Microsoft.Extensions.Configuration.EnvironmentVariables` ligger kvar i `.csproj`.
-- **Åtgärd:**
-- **Verifierad av:**
-- **Status:** öppen
-
+- **Åtgärd:** Rättade kommentaren i `ConnectionStringProvider` och tog bort paketet `EnvironmentVariables`, som inte längre används.
+- **Verifierad av:** Oliver
+- **Status:** löst
 ---
 
 ## Tester
@@ -233,6 +232,6 @@ Testerna körs mot Atlas med `dotnet run --project Recept-Konsol`.
 ## Sammanfattning
 
 - Antal ärenden totalt: 11 (P1–P5 från vår egen testning, P6–P11 från granskningen 2026-12-05)
-- Antal lösta: 7
-- Antal accepterade (kvar, med motivering): 0
+- Antal lösta: 10
+- Antal accepterade (kvar, med motivering): 1
 - Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Det tog väldigt lång tid att göra ai-prompten. Det var väldigt mycket småfel här o där och det blev väldigt krångligt att behöva hoppa fram och tillbaka mellan allting för att rätta felen. Hade det blivit en nästa gång så hade vi nog kört igång med prompten tidigare i projektet och fixat koden och markdown filerna omgående. 
