@@ -10,6 +10,10 @@ namespace Recept.Services;
 /// </summary>
 public class CategoryLimitChecker : ICategoryLimitChecker
 {
+    // Procent av veckogränsen då en varning visas. Samma tal används för varningens nivå i databasen.
+    private const int WarningPercent = 80;
+    private const int LimitPercent = 100;
+
     private readonly ICategoryRepository _categories;
     private readonly IRecipeRepository _recipes;
     private readonly IMealPlanRepository _mealPlans;
@@ -56,37 +60,36 @@ public class CategoryLimitChecker : ICategoryLimitChecker
             // Räkna hur många planerade recept som tillhör kategorin.
             int count = mealCategoryIds.Count(id => id == category.Id);
 
-            // 100%: gränsen är nådd.
-            if(count >= limit)
+            if (count >= limit)
             {
-                if(!_mealPlans.HasWarning(category.Id, year, week, 100))
+                if (!_mealPlans.HasWarning(category.Id, year, week, LimitPercent))
                 {
                     _mealPlans.AddWarning(new CategoryWarning
                     {
                         CategoryId = category.Id,
                         Year = year,
                         Week = week,
-                        Level = 100
+                        Level = LimitPercent
                     });
-                    messages.Add($"{category.Name} har nått 100 % av gränsen.");
+                    messages.Add($"{category.Name} har nått {LimitPercent} % av gränsen.");
                 }
             }
 
             // 80%: Gränsen är nästan nådd.
             else
             {
-                int warningLimit = (int)Math.Ceiling(limit * 0.8m);
+                int warningLimit = (int)Math.Ceiling(limit * WarningPercent/100m);
 
-                if (count >= warningLimit && !_mealPlans.HasWarning(category.Id, year, week, 80))
+                if (count >= warningLimit && !_mealPlans.HasWarning(category.Id, year, week, WarningPercent))
                 {
                     _mealPlans.AddWarning(new CategoryWarning
                     {
                         CategoryId = category.Id,
                         Year = year,
                         Week = week,
-                        Level = 80
+                        Level = WarningPercent
                     });
-                    messages.Add($"{category.Name} är på 80 % av gränsen.");
+                    messages.Add($"{category.Name} är på {WarningPercent} % av gränsen.");
                 }
             }
         }
